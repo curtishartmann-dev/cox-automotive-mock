@@ -1,0 +1,23 @@
+{
+  "name": "cox-automotive-mock",
+  "version": "1.0.0",
+  "description": "Mock backend simulating the consolidated Cox Automotive OpenAPI surface (Manheim, Cox Bridge / Deal API, KBB, vAuto, Dealer.com, Dealertrack, VinSolutions, Xtime) for demo use.",
+  "main": "server.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "@faker-js/faker": "^9.0.0",
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "js-yaml": "^4.1.0",
+    "morgan": "^1.10.0",
+    "swagger-ui-express": "^5.0.1",
+    "uuid": "^10.0.0"
+  }
+}

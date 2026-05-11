@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: cox-automotive-mock
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm install
+    startCommand: npm start
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 20
+    healthCheckPath: /healthz

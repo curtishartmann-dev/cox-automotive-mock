@@ -1,0 +1,5118 @@
+openapi: 3.1.0
+info:
+  title: Cox Automotive Consolidated API
+  version: "2026.05.11"
+  summary: >-
+    Consolidated OpenAPI 3.1 specification across the Cox Automotive ecosystem —
+    Manheim, Cox Bridge / Deal API, KBB Valuation, vAuto, Dealer.com, Dealertrack,
+    VinSolutions, and Xtime.
+  description: |
+    # Scope and provenance
+
+    This document consolidates the **public** API surface area of Cox Automotive's
+    product families. It is assembled from:
+
+    * **developer.manheim.com** — the only fully-public Cox Automotive developer
+      portal. Endpoints, parameters, and response schemas for Manheim's Auction,
+      Marketplace, Inventory, Events, and Title APIs are reproduced here with
+      high fidelity.
+    * **coxautoapi.statuspage.io** — public status-page inventory of Cox Bridge /
+      Mashery API "components". This is the most complete public list of
+      non-Manheim API product names (Deal API, Dealertrack, vAuto External,
+      VinSolutions, Xtime, etc.).
+    * **Press releases & integration docs** on coxautoinc.com — the Deal API
+      product details and partner-integration pages.
+    * **Third-party references** — apitracker.io, open-source SDK repositories,
+      and partner integration guides — used to confirm KBB endpoint patterns.
+
+    ## Coverage caveat (READ FIRST)
+
+    | Product family | Public endpoint coverage |
+    |---|---|
+    | Manheim | Full — paths, params, request/response schemas |
+    | Cox Bridge / Deal API / Inventory Solutions | Auth + product names only; endpoint paths gated |
+    | KBB Valuation (IDWS 4.0, Batch VIN, CTO) | Inferred endpoint patterns from third-party SDKs |
+    | vAuto External | Auth + product names only; endpoint paths gated |
+    | Dealer.com | Auth + product names only; endpoint paths gated |
+    | Dealertrack (Credit App, Leads, Doc Upload, Reg & Title) | Auth + product names only; endpoint paths gated |
+    | VinSolutions Connect CRM | Call Details API name only; endpoint paths gated |
+    | Xtime / Service | Product names only; endpoint paths gated |
+
+    Operations whose path/schema is **inferred** rather than documented carry the
+    `x-coverage: inferred` extension. Operations whose surface is gated and
+    represented here as a placeholder carry `x-coverage: placeholder`. Operations
+    sourced directly from developer.manheim.com carry `x-coverage: documented`.
+
+    All gated APIs share Cox Automotive's Mashery-issued OAuth 2.0 client
+    credentials model (see `securitySchemes` below).
+
+  contact:
+    name: Cox Automotive API Support
+    email: DataSyndication@coxautoinc.com
+    url: https://developer.coxautoinc.com/
+  license:
+    name: Proprietary — Cox Automotive partner agreement required
+    url: https://www.coxautoinc.com/privacy-statement/
+
+servers:
+  - url: https://api.manheim.com
+    description: Manheim production
+  - url: https://uat.api.manheim.com
+    description: Manheim pre-production (UAT)
+  - url: https://integration1.api.manheim.com
+    description: Manheim QA (integration1)
+  - url: https://api.coxautoinc.com
+    description: Cox Automotive Bridge / Deal API production (partner-gated)
+  - url: https://uat.api.coxautoinc.com
+    description: Cox Automotive Bridge / Deal API UAT (partner-gated)
+  - url: https://api.kbb.com
+    description: Kelley Blue Book API (partner-gated)
+  - url: https://api.vauto.com
+    description: vAuto External API (partner-gated)
+  - url: https://api.dealertrack.com
+    description: Dealertrack API (partner-gated)
+  - url: https://api.vinsolutions.com
+    description: VinSolutions Connect CRM API (partner-gated)
+  - url: https://api.xtime.com
+    description: Xtime Service API (partner-gated)
+
+tags:
+  - name: OAuth
+    description: OAuth 2.0 token + introspection endpoints (shared by all Manheim/Cox APIs via Mashery).
+  - name: Manheim — Auction Information
+    description: Manheim auction location data.
+  - name: Manheim — Inventory Units
+    description: Submit and retrieve vehicles in Manheim's inventory system.
+  - name: Manheim — Consignments
+    description: Physical and virtual consignments at Manheim auction locations.
+  - name: Manheim — Retail Recon
+    description: Reconditioning orders and services for Manheim inventory.
+  - name: Manheim — Valuations (MMR)
+    description: Manheim Market Report valuations — current and forecast.
+  - name: Manheim — Offerings
+    description: OVE, in-lane, Buy-Now, ACT/UOS and direct-sale offerings.
+  - name: Manheim — Purchases
+    description: Buyer-side purchase records.
+  - name: Manheim — Sales (Transactions)
+    description: Seller-side sale transactions.
+  - name: Manheim — Searches
+    description: Saved and ad-hoc searches across Manheim listings.
+  - name: Manheim — Titles
+    description: Title management for vehicles sold through Manheim.
+  - name: Manheim — Images
+    description: Vehicle imagery for consignments and units.
+  - name: Manheim — Vehicle Information
+    description: Vehicle reference data linked from units.
+  - name: Manheim — Events
+    description: Domain events emitted by Manheim systems.
+  - name: Manheim — Subscribers
+    description: Webhook callback endpoints registered by API consumers.
+  - name: Manheim — Subscriptions
+    description: Event-type/topic filters that route matching events to a subscriber.
+  - name: Cox Bridge — Deal API
+    description: Deal exchange + 2,800+ deal-related data points across Cox products. Endpoints gated.
+  - name: Cox Bridge — Inventory Solutions
+    description: Live Market View, AutoGrade, DriveQ, Vehicle Intelligence Pricing. Endpoints gated.
+  - name: Cox Bridge — Wholesale Marketplace
+    description: Listings Search, Taxonomy. Endpoints gated.
+  - name: Cox Bridge — Vehicle Logistics
+    description: Transport quotes and orders. Endpoints gated.
+  - name: Cox Bridge — DMS+
+    description: DMS Plus partner APIs. Endpoints gated.
+  - name: KBB — Valuation
+    description: KBB pricing, VIN decode, makes/models/trims/styles, expert reviews. Endpoint patterns inferred.
+  - name: KBB — Cost To Own
+    description: 5-Year Cost-to-Own dataset.
+  - name: vAuto — Provision
+    description: Appraisal feed, real-time market view, OBD real-time. Endpoints gated.
+  - name: Dealer.com
+    description: Inventory and lead feeds via Cox Bridge endpoints. Endpoints gated.
+  - name: Dealertrack — Credit & Leads
+    description: Credit Application, Leads, Lender Information. Endpoints gated.
+  - name: Dealertrack — F&I
+    description: Payment Services, Payoff Quote, Start Contract, Initiate Contract Signing, FNI Customer Support. Endpoints gated.
+  - name: Dealertrack — Reg & Title
+    description: Registration & Title Management, Reg & Title Transaction. Endpoints gated.
+  - name: Dealertrack — Document Upload
+    description: Document Upload API.
+  - name: VinSolutions — Organizations
+    description: Connect CRM dealership / rooftop entities and rooftop configuration.
+  - name: VinSolutions — Users
+    description: Connect CRM users, roles, and ILM (Internet Lead Manager) assignments.
+  - name: VinSolutions — Contacts
+    description: Customer / contact records, including consents, do-not-contact, and merge.
+  - name: VinSolutions — Leads
+    description: Inbound lead ingestion (ADF/XML and JSON), routing, status, and ownership.
+  - name: VinSolutions — Vehicles
+    description: Vehicles of interest on a contact and dealer inventory linked from leads.
+  - name: VinSolutions — Appointments
+    description: Sales appointments scheduled against a contact + vehicle.
+  - name: VinSolutions — Tasks
+    description: Follow-up tasks and reminders assigned to users.
+  - name: VinSolutions — Communications
+    description: Outbound emails, SMS / text messages, and call logs.
+  - name: VinSolutions — Call Details
+    description: Inbound/outbound phone call records and recordings (Call Tracking).
+  - name: VinSolutions — Activities
+    description: Activity-stream events for contacts (web visits, opens, clicks, replies).
+  - name: VinSolutions — Webhooks
+    description: Webhook registration for lead, appointment, and contact events.
+  - name: Xtime / Service
+    description: Service Scheduling, Catalog, Marketing, DSP Integration. Endpoints gated.
+
+security:
+  - manheimOAuth: []
+
+paths:
+  # ------------------------------------------------------------------------
+  # OAuth 2.0 (shared)
+  # ------------------------------------------------------------------------
+  /oauth2/token.oauth2:
+    post:
+      tags: [OAuth]
+      summary: Request an OAuth 2.0 access token
+      description: |
+        Issues a Bearer access token using either the `client_credentials` or
+        `password` grant type. The `Authorization` header must contain
+        `Basic base64(packageKey:secret)` issued by Mashery.
+      operationId: oauthToken
+      x-coverage: documented
+      security: []
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema: { type: string, example: "Basic aDNod2dtNDQ0NWtqenB0XXXXXXXXXXXXX=" }
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [grant_type]
+              properties:
+                grant_type:
+                  type: string
+                  enum: [client_credentials, password]
+                scope:
+                  type: string
+                  description: Space-delimited list of scopes.
+                  example: "openid profile"
+                username:
+                  type: string
+                  description: Resource-owner username (password grant only).
+                password:
+                  type: string
+                  format: password
+                  description: Resource-owner password (password grant only).
+      responses:
+        "200":
+          description: Access token issued.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccessTokenResponse"
+        "400": { $ref: "#/components/responses/ErrorResponse" }
+        "401": { $ref: "#/components/responses/ErrorResponse" }
+
+  /oauth2/introspect.oauth2:
+    post:
+      tags: [OAuth]
+      summary: Inspect an access or refresh token
+      description: Checks whether a token is active and returns its scope, expiry, subject, and ping session.
+      operationId: oauthIntrospect
+      x-coverage: documented
+      security: []
+      parameters:
+        - in: header
+          name: api-key
+          required: true
+          schema: { type: string }
+        - in: header
+          name: Authorization
+          required: true
+          schema: { type: string, example: "Basic Y2xpZW50X2lkOnNlY3JldAo=" }
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: { type: string }
+                token_type_hint:
+                  type: string
+                  enum: [access_token, refresh_token]
+      responses:
+        "200":
+          description: Token introspection result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenIntrospection"
+
+  # ------------------------------------------------------------------------
+  # Manheim — Auction Information
+  # ------------------------------------------------------------------------
+  /locations:
+    get:
+      tags: [Manheim — Auction Information]
+      summary: List Manheim locations
+      operationId: listLocations
+      x-coverage: documented
+      parameters:
+        - in: query
+          name: locationActive
+          schema: { type: boolean }
+        - in: query
+          name: locationType
+          schema:
+            type: string
+            enum: [AUCTION, DISTRIBUTION_CENTER, OFFSITE]
+        - in: query
+          name: operatedBy
+          schema:
+            type: string
+            enum: [MANHEIM, ADESA, ABC, INDEPENDENT]
+        - in: query
+          name: country
+          schema: { type: string, enum: [USA, CAN] }
+        - in: query
+          name: locationVisible
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: Page of locations.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LocationCollection" }
+        "401": { $ref: "#/components/responses/ErrorResponse" }
+
+  /locations/id/{id}:
+    get:
+      tags: [Manheim — Auction Information]
+      summary: Get a single Manheim location
+      operationId: getLocation
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/IdPath" }
+      responses:
+        "200":
+          description: Location detail.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Location" }
+        "404": { $ref: "#/components/responses/ErrorResponse" }
+
+  # ------------------------------------------------------------------------
+  # Manheim — Inventory Units
+  # ------------------------------------------------------------------------
+  /units:
+    post:
+      tags: [Manheim — Inventory Units]
+      summary: Create a unit
+      description: Submit a vehicle to Manheim's inventory system. Requires `inventory:customer` scope.
+      operationId: createUnit
+      x-coverage: documented
+      security:
+        - manheimOAuth: [inventory:customer]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UnitInput" }
+      responses:
+        "201":
+          description: Unit created.
+          headers:
+            Location:
+              description: URL of the newly created unit.
+              schema: { type: string, format: uri }
+
+  /units/id/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/IdPath" }
+    get:
+      tags: [Manheim — Inventory Units]
+      summary: Get a unit by ID
+      operationId: getUnit
+      x-coverage: documented
+      security:
+        - manheimOAuth: [inventory:customer]
+      responses:
+        "200":
+          description: Unit detail.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Unit" }
+    post:
+      tags: [Manheim — Inventory Units]
+      summary: Update a unit
+      operationId: updateUnit
+      x-coverage: documented
+      security:
+        - manheimOAuth: [inventory:customer]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UnitInput" }
+      responses:
+        "200":
+          description: Unit updated.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Unit" }
+
+  /units/mine:
+    get:
+      tags: [Manheim — Inventory Units]
+      summary: List the caller's units
+      operationId: listMyUnits
+      x-coverage: documented
+      security:
+        - manheimOAuth: [inventory:customer]
+      parameters:
+        - { $ref: "#/components/parameters/LimitQuery" }
+        - { $ref: "#/components/parameters/DirectionQuery" }
+        - in: query
+          name: id
+          schema: { type: string }
+          description: Cursor unit ID for pagination.
+      responses:
+        "200":
+          description: Page of units owned by the caller.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UnitCollection" }
+
+  # ------------------------------------------------------------------------
+  # Manheim — Consignments
+  # ------------------------------------------------------------------------
+  /consignments/id/{id}:
+    get:
+      tags: [Manheim — Consignments]
+      summary: Get a consignment
+      operationId: getConsignment
+      x-coverage: documented
+      security:
+        - manheimOAuth: [inventory:customer]
+      parameters:
+        - { $ref: "#/components/parameters/IdPath" }
+      responses:
+        "200":
+          description: Consignment detail.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Consignment" }
+
+  /consignments/unit/{id}:
+    get:
+      tags: [Manheim — Consignments]
+      summary: List consignments for a unit
+      operationId: listConsignmentsForUnit
+      x-coverage: documented
+      security:
+        - manheimOAuth: [inventory:customer]
+      parameters:
+        - { $ref: "#/components/parameters/IdPath" }
+        - { $ref: "#/components/parameters/LimitQuery" }
+        - { $ref: "#/components/parameters/DirectionQuery" }
+        - in: query
+          name: id
+          schema: { type: string }
+      responses:
+        "200":
+          description: Page of consignments.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ConsignmentCollection" }
+
+  /consignments/lifecycles/unit/{lifecycleId}:
+    get:
+      tags: [Manheim — Consignments]
+      summary: List consignments by lifecycle ID
+      operationId: listConsignmentsByLifecycle
+      x-coverage: documented
+      security:
+        - manheimOAuth: [inventory:customer]
+      parameters:
+        - in: path
+          name: lifecycleId
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Page of consignments.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ConsignmentCollection" }
+
+  /consignments/mine:
+    get:
+      tags: [Manheim — Consignments]
+      summary: List the caller's consignments
+      operationId: listMyConsignments
+      x-coverage: documented
+      security:
+        - manheimOAuth: [inventory:customer]
+      parameters:
+        - { $ref: "#/components/parameters/LimitQuery" }
+        - { $ref: "#/components/parameters/DirectionQuery" }
+      responses:
+        "200":
+          description: Page of consignments owned by the caller.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ConsignmentCollection" }
+
+  # ------------------------------------------------------------------------
+  # Manheim — Retail Recon
+  # ------------------------------------------------------------------------
+  /orders/recon/inventory/id/{id}:
+    get:
+      tags: [Manheim — Retail Recon]
+      summary: Get recon inventory by ID
+      operationId: getReconInventory
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/IdPath" }
+      responses:
+        "200":
+          description: Recon inventory.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReconInventory" }
+
+  /orders/recon/id/{id}:
+    get:
+      tags: [Manheim — Retail Recon]
+      summary: Get a recon order
+      operationId: getReconOrder
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/IdPath" }
+      responses:
+        "200":
+          description: Recon order detail.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReconOrder" }
+
+  /orders/recon/services/id/{id}:
+    get:
+      tags: [Manheim — Retail Recon]
+      summary: Get recon services for an order
+      operationId: getReconServices
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/IdPath" }
+      responses:
+        "200":
+          description: Recon services.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReconServices" }
+
+  # ------------------------------------------------------------------------
+  # Manheim — Valuations (MMR)
+  # ------------------------------------------------------------------------
+  /valuations/vin/{vin}:
+    get:
+      tags: [Manheim — Valuations (MMR)]
+      summary: Get MMR valuation by VIN
+      operationId: getValuationByVin
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/VinPath" }
+        - { $ref: "#/components/parameters/CountryQuery" }
+        - { $ref: "#/components/parameters/OdometerQuery" }
+        - { $ref: "#/components/parameters/RegionQuery" }
+        - { $ref: "#/components/parameters/ZipCodeQuery" }
+        - { $ref: "#/components/parameters/ColorQuery" }
+        - { $ref: "#/components/parameters/GradeQuery" }
+        - in: query
+          name: orgId
+          schema: { type: string }
+        - in: query
+          name: geoLocation
+          schema: { type: string }
+        - in: query
+          name: bookout
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: Valuation result.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ValuationCollection" }
+
+  /valuations/vin/{vin}/{subseries}:
+    get:
+      tags: [Manheim — Valuations (MMR)]
+      summary: Get MMR valuation by VIN + subseries
+      operationId: getValuationByVinSubseries
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/VinPath" }
+        - in: path
+          name: subseries
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Valuation result.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ValuationCollection" }
+
+  /valuations/vin/{vin}/{subseries}/{transmission}:
+    get:
+      tags: [Manheim — Valuations (MMR)]
+      summary: Get MMR valuation by VIN + subseries + transmission
+      operationId: getValuationByVinSubseriesTransmission
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/VinPath" }
+        - in: path
+          name: subseries
+          required: true
+          schema: { type: string }
+        - in: path
+          name: transmission
+          required: true
+          schema: { type: string, enum: [AUTOMATIC, MANUAL, CVT] }
+      responses:
+        "200":
+          description: Valuation result.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ValuationCollection" }
+
+  /valuations/search/years/{year}/makes/{make}:
+    get:
+      tags: [Manheim — Valuations (MMR)]
+      summary: Search MMR by year + make
+      operationId: searchValuationsByYearMake
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/YearPath" }
+        - { $ref: "#/components/parameters/MakePath" }
+      responses:
+        "200":
+          description: Matching valuations.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ValuationCollection" }
+
+  /valuations/search/years/{year}/makes/{make}/models/{model}:
+    get:
+      tags: [Manheim — Valuations (MMR)]
+      summary: Search MMR by year + make + model
+      operationId: searchValuationsByYearMakeModel
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/YearPath" }
+        - { $ref: "#/components/parameters/MakePath" }
+        - { $ref: "#/components/parameters/ModelPath" }
+      responses:
+        "200":
+          description: Matching valuations.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ValuationCollection" }
+
+  /valuations/search/years/{year}/makes/{make}/models/{model}/trims/{trim}:
+    get:
+      tags: [Manheim — Valuations (MMR)]
+      summary: Search MMR by year + make + model + trim
+      operationId: searchValuationsByYearMakeModelTrim
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/YearPath" }
+        - { $ref: "#/components/parameters/MakePath" }
+        - { $ref: "#/components/parameters/ModelPath" }
+        - in: path
+          name: trim
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Matching valuations.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ValuationCollection" }
+
+  /valuations/years:
+    get:
+      tags: [Manheim — Valuations (MMR)]
+      summary: List all available MMR years
+      operationId: listValuationYears
+      x-coverage: documented
+      responses:
+        "200":
+          description: Years.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { type: integer }
+
+  /valuations/years/{year}/makes:
+    get:
+      tags: [Manheim — Valuations (MMR)]
+      summary: List makes for a year
+      operationId: listMakesForYear
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/YearPath" }
+      responses:
+        "200":
+          description: Makes.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StringCollection" }
+
+  /valuations/years/{year}/makes/{make}/models:
+    get:
+      tags: [Manheim — Valuations (MMR)]
+      summary: List models for a year + make
+      operationId: listModelsForYearMake
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/YearPath" }
+        - { $ref: "#/components/parameters/MakePath" }
+      responses:
+        "200":
+          description: Models.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StringCollection" }
+
+  /valuations/years/{year}/makes/{make}/models/{model}/trims:
+    get:
+      tags: [Manheim — Valuations (MMR)]
+      summary: List trims for a year + make + model
+      operationId: listTrimsForYearMakeModel
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/YearPath" }
+        - { $ref: "#/components/parameters/MakePath" }
+        - { $ref: "#/components/parameters/ModelPath" }
+      responses:
+        "200":
+          description: Trims.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StringCollection" }
+
+  /valuations/colors:
+    get:
+      tags: [Manheim — Valuations (MMR)]
+      summary: List accepted color codes
+      operationId: listValuationColors
+      x-coverage: documented
+      responses:
+        "200":
+          description: Color codes.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StringCollection" }
+
+  /valuations/grades:
+    get:
+      tags: [Manheim — Valuations (MMR)]
+      summary: List accepted grades (10–50 ≡ 1.0–5.0)
+      operationId: listValuationGrades
+      x-coverage: documented
+      responses:
+        "200":
+          description: Grade codes.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StringCollection" }
+
+  /valuations/edition:
+    get:
+      tags: [Manheim — Valuations (MMR)]
+      summary: Get the current MMR edition date
+      operationId: getValuationEdition
+      x-coverage: documented
+      responses:
+        "200":
+          description: Edition.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: { edition: { type: string, format: date } }
+
+  /valuations/regions:
+    get:
+      tags: [Manheim — Valuations (MMR)]
+      summary: List MMR regions
+      operationId: listValuationRegions
+      x-coverage: documented
+      responses:
+        "200":
+          description: Regions.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Region" }
+
+  /valuations/regions/id/{id}:
+    get:
+      tags: [Manheim — Valuations (MMR)]
+      summary: Get a region
+      operationId: getValuationRegion
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/IdPath" }
+      responses:
+        "200":
+          description: Region.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Region" }
+
+  /valuations/regions/auction/id/{id}:
+    get:
+      tags: [Manheim — Valuations (MMR)]
+      summary: Get the region for an auction
+      operationId: getValuationRegionForAuction
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/IdPath" }
+      responses:
+        "200":
+          description: Region.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Region" }
+
+  /valuations/batch/vins:
+    post:
+      tags: [Manheim — Valuations (MMR)]
+      summary: Batch VIN valuations (up to 100)
+      operationId: batchValuationsByVin
+      x-coverage: documented
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              maxItems: 100
+              items: { type: string, description: "VIN with optional query string, e.g. 1C4RJFCG5HC909765?region=SE" }
+      responses:
+        "200":
+          description: Batch valuation result.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BatchValuationCollection" }
+
+  /valuations/forecast/vin/{vin}:
+    get:
+      tags: [Manheim — Valuations (MMR)]
+      summary: Get a forecast MMR valuation by VIN
+      operationId: getForecastValuationByVin
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/VinPath" }
+        - in: query
+          name: date
+          required: true
+          schema: { type: string, format: date }
+          description: Forecast date (must be in the future).
+        - { $ref: "#/components/parameters/OdometerQuery" }
+        - { $ref: "#/components/parameters/RegionQuery" }
+        - { $ref: "#/components/parameters/ZipCodeQuery" }
+        - { $ref: "#/components/parameters/ColorQuery" }
+        - { $ref: "#/components/parameters/GradeQuery" }
+      responses:
+        "200":
+          description: Forecast valuation.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ForecastValuationCollection" }
+
+  /valuations/forecast/dates:
+    get:
+      tags: [Manheim — Valuations (MMR)]
+      summary: Get the available forecast date window
+      operationId: getForecastDates
+      x-coverage: documented
+      responses:
+        "200":
+          description: Date window.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  minDate: { type: string, format: date }
+                  maxDate: { type: string, format: date }
+                  forecastDates:
+                    type: array
+                    items: { type: string, format: date }
+
+  /valuations/batch/forecast/vins:
+    post:
+      tags: [Manheim — Valuations (MMR)]
+      summary: Batch forecast valuations
+      operationId: batchForecastValuationsByVin
+      x-coverage: documented
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items: { type: string, example: "1C4RJFCG5HC909765?date=2026-10-10" }
+      responses:
+        "200":
+          description: Batch forecast result.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BatchValuationCollection" }
+
+  # ------------------------------------------------------------------------
+  # Manheim — Offerings
+  # ------------------------------------------------------------------------
+  /offerings/ove:
+    post:
+      tags: [Manheim — Offerings]
+      summary: Create an OVE (Online Vehicle Exchange) offering
+      operationId: createOveOffering
+      x-coverage: documented
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OfferingInput" }
+      responses:
+        "201":
+          description: Offering created.
+          headers:
+            Location: { schema: { type: string, format: uri } }
+
+  /offerings/ove/id/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/IdPath" }
+    get:
+      tags: [Manheim — Offerings]
+      summary: Get an OVE offering
+      operationId: getOveOffering
+      x-coverage: documented
+      responses:
+        "200":
+          description: OVE offering.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Offering" } } }
+    post:
+      tags: [Manheim — Offerings]
+      summary: Update an OVE offering
+      operationId: updateOveOffering
+      x-coverage: documented
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OfferingInput" }
+      responses:
+        "200":
+          description: OVE offering updated.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Offering" } } }
+
+  /offerings/in-lane:
+    post:
+      tags: [Manheim — Offerings]
+      summary: Create an in-lane (physical auction) offering
+      operationId: createInLaneOffering
+      x-coverage: documented
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OfferingInput" }
+      responses:
+        "201":
+          description: Offering created.
+          headers:
+            Location: { schema: { type: string, format: uri } }
+
+  /offerings/in-lane/id/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/IdPath" }
+    get:
+      tags: [Manheim — Offerings]
+      summary: Get an in-lane offering
+      operationId: getInLaneOffering
+      x-coverage: documented
+      responses:
+        "200":
+          description: In-lane offering.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Offering" } } }
+    post:
+      tags: [Manheim — Offerings]
+      summary: Update an in-lane offering
+      operationId: updateInLaneOffering
+      x-coverage: documented
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OfferingInput" }
+      responses:
+        "200":
+          description: In-lane offering updated.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Offering" } } }
+
+  /offerings/mbondemand/id/{id}:
+    get:
+      tags: [Manheim — Offerings]
+      summary: Get a Manheim Buy-Now on-demand offering
+      operationId: getMbOnDemandOffering
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/IdPath" }
+      responses:
+        "200":
+          description: Offering.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Offering" } } }
+
+  /offerings/actuos/id/{id}:
+    get:
+      tags: [Manheim — Offerings]
+      summary: Get an ACT/UOS offering
+      operationId: getActUosOffering
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/IdPath" }
+      responses:
+        "200":
+          description: Offering.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Offering" } } }
+
+  /offerings/direct-sales/id/{id}:
+    get:
+      tags: [Manheim — Offerings]
+      summary: Get a direct-sale offering
+      operationId: getDirectSaleOffering
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/IdPath" }
+      responses:
+        "200":
+          description: Offering.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Offering" } } }
+
+  /offerings/search:
+    get:
+      tags: [Manheim — Offerings]
+      summary: Search offerings
+      operationId: searchOfferings
+      x-coverage: documented
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 500 }
+        - in: query
+          name: start
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Matching offerings.
+          content: { application/json: { schema: { $ref: "#/components/schemas/OfferingCollection" } } }
+
+  /offerings/unit/{id}:
+    get:
+      tags: [Manheim — Offerings]
+      summary: List offerings for a unit
+      operationId: listOfferingsForUnit
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/IdPath" }
+      responses:
+        "200":
+          description: Offerings.
+          content: { application/json: { schema: { $ref: "#/components/schemas/OfferingCollection" } } }
+
+  /offerings/consignment/{id}:
+    get:
+      tags: [Manheim — Offerings]
+      summary: List offerings for a consignment
+      operationId: listOfferingsForConsignment
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/IdPath" }
+      responses:
+        "200":
+          description: Offerings.
+          content: { application/json: { schema: { $ref: "#/components/schemas/OfferingCollection" } } }
+
+  /offerings/actions/assign_lane_and_run:
+    post:
+      tags: [Manheim — Offerings]
+      summary: Assign an offering to a lane and run
+      operationId: assignOfferingLaneAndRun
+      x-coverage: documented
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                offeringHref: { type: string, format: uri }
+                laneNumber: { type: integer }
+                runNumber: { type: integer }
+      responses:
+        "200":
+          description: Assignment accepted.
+
+  /offerings/actions/unassign_lane_and_run:
+    post:
+      tags: [Manheim — Offerings]
+      summary: Unassign an offering from its lane/run
+      operationId: unassignOfferingLaneAndRun
+      x-coverage: documented
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                offeringHref: { type: string, format: uri }
+      responses:
+        "200":
+          description: Unassignment accepted.
+
+  # ------------------------------------------------------------------------
+  # Manheim — Purchases / Sales (Transactions)
+  # ------------------------------------------------------------------------
+  /orders/purchases/customer/{id}:
+    get:
+      tags: [Manheim — Purchases]
+      summary: List purchases for a customer
+      operationId: listPurchasesForCustomer
+      x-coverage: documented
+      security:
+        - manheimOAuth: [inventory:customer]
+      parameters:
+        - { $ref: "#/components/parameters/IdPath" }
+        - in: query
+          name: days
+          schema: { type: integer, minimum: 1, maximum: 396 }
+        - in: query
+          name: startDate
+          schema: { type: string, format: date }
+        - in: query
+          name: endDate
+          schema: { type: string, format: date }
+        - in: query
+          name: auction
+          schema: { type: string, description: "Auction code (operating-location code)." }
+        - { $ref: "#/components/parameters/LimitQuery" }
+        - in: query
+          name: start
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Page of purchases.
+          content: { application/json: { schema: { $ref: "#/components/schemas/PurchaseCollection" } } }
+
+  /orders/purchases/customer/{id}/auction/{auctionCode}/vin/{vin}:
+    get:
+      tags: [Manheim — Purchases]
+      summary: Get a purchase by customer + auction + VIN
+      operationId: getPurchaseByCustomerAuctionVin
+      x-coverage: documented
+      security:
+        - manheimOAuth: [inventory:customer]
+      parameters:
+        - { $ref: "#/components/parameters/IdPath" }
+        - in: path
+          name: auctionCode
+          required: true
+          schema: { type: string }
+        - { $ref: "#/components/parameters/VinPath" }
+      responses:
+        "200":
+          description: Purchase detail.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Purchase" } } }
+
+  /orders/purchases/id/{id}:
+    get:
+      tags: [Manheim — Purchases]
+      summary: Get a purchase by ID
+      operationId: getPurchase
+      x-coverage: documented
+      security:
+        - manheimOAuth: [inventory:customer]
+      parameters:
+        - { $ref: "#/components/parameters/IdPath" }
+      responses:
+        "200":
+          description: Purchase detail.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Purchase" } } }
+
+  /transactions/customer/{id}:
+    get:
+      tags: [Manheim — Sales (Transactions)]
+      summary: List sales transactions for a customer
+      operationId: listTransactionsForCustomer
+      x-coverage: documented
+      security:
+        - manheimOAuth: [inventory:customer]
+      parameters:
+        - { $ref: "#/components/parameters/IdPath" }
+        - in: query
+          name: startDate
+          schema: { type: string, format: date }
+        - in: query
+          name: endDate
+          schema: { type: string, format: date }
+        - in: query
+          name: purchaseStartDate
+          schema: { type: string, format: date }
+        - in: query
+          name: purchaseEndDate
+          schema: { type: string, format: date }
+        - in: query
+          name: auction
+          schema: { type: string }
+        - { $ref: "#/components/parameters/LimitQuery" }
+        - in: query
+          name: start
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Page of sale transactions.
+          content: { application/json: { schema: { $ref: "#/components/schemas/PurchaseCollection" } } }
+
+  /transactions/customer/{id}/auction/{auctionCode}/vin/{vin}:
+    get:
+      tags: [Manheim — Sales (Transactions)]
+      summary: Get a sale by customer + auction + VIN
+      operationId: getTransactionByCustomerAuctionVin
+      x-coverage: documented
+      security:
+        - manheimOAuth: [inventory:customer]
+      parameters:
+        - { $ref: "#/components/parameters/IdPath" }
+        - in: path
+          name: auctionCode
+          required: true
+          schema: { type: string }
+        - { $ref: "#/components/parameters/VinPath" }
+      responses:
+        "200":
+          description: Sale transaction detail.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Purchase" } } }
+
+  /transactions/customer/{id}/auction/{auctionCode}/saleYear/{saleYear}/saleNumber/{saleNumber}/laneNumber/{laneNumber}/runNumber/{runNumber}:
+    get:
+      tags: [Manheim — Sales (Transactions)]
+      summary: Get a sale by composite sale key
+      operationId: getTransactionBySaleKey
+      x-coverage: documented
+      security:
+        - manheimOAuth: [inventory:customer]
+      parameters:
+        - { $ref: "#/components/parameters/IdPath" }
+        - in: path
+          name: auctionCode
+          required: true
+          schema: { type: string }
+        - in: path
+          name: saleYear
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: saleNumber
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: laneNumber
+          required: true
+          schema: { type: integer }
+        - in: path
+          name: runNumber
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Sale transaction.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Purchase" } } }
+
+  # ------------------------------------------------------------------------
+  # Manheim — Searches
+  # ------------------------------------------------------------------------
+  /searches:
+    post:
+      tags: [Manheim — Searches]
+      summary: Create or execute a search
+      operationId: createSearch
+      x-coverage: documented
+      security:
+        - manheimOAuth: [search:third-party]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SearchRequest" }
+      responses:
+        "201":
+          description: Search created or executed.
+          headers:
+            Location: { schema: { type: string, format: uri } }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SearchResultSet" }
+
+  /searches/sortOptions:
+    get:
+      tags: [Manheim — Searches]
+      summary: List accepted sort options
+      operationId: listSearchSortOptions
+      x-coverage: documented
+      security:
+        - manheimOAuth: [search:third-party]
+      responses:
+        "200":
+          description: Sort options.
+          content: { application/json: { schema: { $ref: "#/components/schemas/StringCollection" } } }
+
+  /search/taxonomy:
+    get:
+      tags: [Manheim — Searches]
+      summary: Get the search taxonomy (engine types, fuel types, colors, etc.)
+      operationId: getSearchTaxonomy
+      x-coverage: documented
+      security:
+        - manheimOAuth: [search:third-party]
+      responses:
+        "200":
+          description: Taxonomy.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: array
+                  items: { type: object }
+
+  # ------------------------------------------------------------------------
+  # Manheim — Titles
+  # ------------------------------------------------------------------------
+  /titles/details/id/{id}:
+    get:
+      tags: [Manheim — Titles]
+      summary: Get title details
+      operationId: getTitleDetails
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/IdPath" }
+      responses:
+        "200":
+          description: Title detail.
+          content: { application/json: { schema: { $ref: "#/components/schemas/TitleDetail" } } }
+
+  # ------------------------------------------------------------------------
+  # Manheim — Images (gated sub-paths)
+  # ------------------------------------------------------------------------
+  /images/current/consignment/{consignmentId}:
+    get:
+      tags: [Manheim — Images]
+      summary: Get the current image set for a consignment
+      operationId: getCurrentConsignmentImages
+      x-coverage: documented
+      parameters:
+        - in: path
+          name: consignmentId
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Image set.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  href: { type: string, format: uri }
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Image" }
+
+  # ------------------------------------------------------------------------
+  # Manheim — Vehicle Information (gated sub-paths)
+  # ------------------------------------------------------------------------
+  /vehicles/id/{id}:
+    get:
+      tags: [Manheim — Vehicle Information]
+      summary: Get a vehicle reference record
+      operationId: getVehicle
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/IdPath" }
+      responses:
+        "200":
+          description: Vehicle reference.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VehicleReference" }
+
+  # ------------------------------------------------------------------------
+  # Manheim — Events
+  # ------------------------------------------------------------------------
+  /events:
+    post:
+      tags: [Manheim — Events]
+      summary: Create an event
+      operationId: createEvent
+      x-coverage: documented
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EventInput" }
+      responses:
+        "201":
+          description: Event created.
+          headers:
+            Location: { schema: { type: string, format: uri } }
+
+  /events/id/{id}:
+    get:
+      tags: [Manheim — Events]
+      summary: Get an event by ID
+      operationId: getEvent
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/IdPath" }
+      responses:
+        "200":
+          description: Event.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Event" } } }
+
+  /events/subscriber/{id}:
+    get:
+      tags: [Manheim — Events]
+      summary: List events delivered to a subscriber
+      operationId: listEventsForSubscriber
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/IdPath" }
+        - { $ref: "#/components/parameters/StartTimeQuery" }
+        - { $ref: "#/components/parameters/EndTimeQuery" }
+        - { $ref: "#/components/parameters/LimitQuery" }
+        - in: query
+          name: pageId
+          schema: { type: string }
+      responses:
+        "200":
+          description: Events.
+          content: { application/json: { schema: { $ref: "#/components/schemas/EventCollection" } } }
+
+  /events/subscription/{id}:
+    get:
+      tags: [Manheim — Events]
+      summary: List events matching a subscription
+      operationId: listEventsForSubscription
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/IdPath" }
+        - { $ref: "#/components/parameters/StartTimeQuery" }
+        - { $ref: "#/components/parameters/EndTimeQuery" }
+        - { $ref: "#/components/parameters/LimitQuery" }
+        - in: query
+          name: pageId
+          schema: { type: string }
+      responses:
+        "200":
+          description: Events.
+          content: { application/json: { schema: { $ref: "#/components/schemas/EventCollection" } } }
+
+  /events/units/id/{id}:
+    get:
+      tags: [Manheim — Events]
+      summary: List events for a unit
+      operationId: listEventsForUnit
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/IdPath" }
+      responses:
+        "200":
+          description: Events.
+          content: { application/json: { schema: { $ref: "#/components/schemas/EventCollection" } } }
+
+  /events/orders/consignment/{id}:
+    get:
+      tags: [Manheim — Events]
+      summary: List recon-order events for a consignment
+      operationId: listOrderEventsForConsignment
+      x-coverage: documented
+      parameters:
+        - { $ref: "#/components/parameters/IdPath" }
+      responses:
+        "200":
+          description: Events.
+          content: { application/json: { schema: { $ref: "#/components/schemas/EventCollection" } } }
+
+  /expand:
+    post:
+      tags: [Manheim — Events]
+      summary: Expand hrefs inside an event body
+      operationId: expandEventBody
+      x-coverage: documented
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                body: { type: object }
+                expansions:
+                  type: array
+                  items: { type: string, example: "unit.consignments" }
+      responses:
+        "200":
+          description: Expanded body.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  body: { type: object }
+                  expansion_errors:
+                    type: array
+                    items: { type: object }
+
+  # ------------------------------------------------------------------------
+  # Manheim — Subscribers
+  # ------------------------------------------------------------------------
+  /subscribers:
+    post:
+      tags: [Manheim — Subscribers]
+      summary: Create a subscriber (webhook callback)
+      operationId: createSubscriber
+      x-coverage: documented
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SubscriberInput" }
+      responses:
+        "201":
+          description: Subscriber created.
+          headers:
+            Location: { schema: { type: string, format: uri } }
+
+  /subscribers/id/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/IdPath" }
+    get:
+      tags: [Manheim — Subscribers]
+      summary: Get a subscriber
+      operationId: getSubscriber
+      x-coverage: documented
+      responses:
+        "200":
+          description: Subscriber.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Subscriber" } } }
+    post:
+      tags: [Manheim — Subscribers]
+      summary: Update a subscriber
+      operationId: updateSubscriber
+      x-coverage: documented
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SubscriberInput" }
+      responses:
+        "200":
+          description: Subscriber updated.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Subscriber" } } }
+    delete:
+      tags: [Manheim — Subscribers]
+      summary: Delete a subscriber
+      operationId: deleteSubscriber
+      x-coverage: documented
+      parameters:
+        - in: query
+          name: force
+          schema: { type: boolean, default: false }
+          description: When true, deletes the subscriber's subscriptions too.
+      responses:
+        "204":
+          description: Subscriber deleted.
+
+  /subscribers/mine:
+    get:
+      tags: [Manheim — Subscribers]
+      summary: List the caller's subscribers
+      operationId: listMySubscribers
+      x-coverage: documented
+      responses:
+        "200":
+          description: Subscribers.
+          content: { application/json: { schema: { $ref: "#/components/schemas/SubscriberCollection" } } }
+
+  # ------------------------------------------------------------------------
+  # Manheim — Subscriptions
+  # ------------------------------------------------------------------------
+  /subscriptions:
+    post:
+      tags: [Manheim — Subscriptions]
+      summary: Create a subscription
+      operationId: createSubscription
+      x-coverage: documented
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SubscriptionInput" }
+      responses:
+        "201":
+          description: Subscription created.
+          headers:
+            Location: { schema: { type: string, format: uri } }
+
+  /subscriptions/id/{id}:
+    parameters:
+      - { $ref: "#/components/parameters/IdPath" }
+    get:
+      tags: [Manheim — Subscriptions]
+      summary: Get a subscription
+      operationId: getSubscription
+      x-coverage: documented
+      responses:
+        "200":
+          description: Subscription.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Subscription" } } }
+    post:
+      tags: [Manheim — Subscriptions]
+      summary: Update a subscription
+      operationId: updateSubscription
+      x-coverage: documented
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SubscriptionInput" }
+      responses:
+        "200":
+          description: Subscription updated.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Subscription" } } }
+    delete:
+      tags: [Manheim — Subscriptions]
+      summary: Delete a subscription
+      operationId: deleteSubscription
+      x-coverage: documented
+      responses:
+        "204":
+          description: Deleted.
+
+  /subscriptions/mine:
+    get:
+      tags: [Manheim — Subscriptions]
+      summary: List the caller's subscriptions
+      operationId: listMySubscriptions
+      x-coverage: documented
+      responses:
+        "200":
+          description: Subscriptions.
+          content: { application/json: { schema: { $ref: "#/components/schemas/SubscriptionCollection" } } }
+
+  # ------------------------------------------------------------------------
+  # Cox Bridge — Deal API (gated; placeholder shape)
+  # ------------------------------------------------------------------------
+  /bridge/deals:
+    post:
+      tags: [Cox Bridge — Deal API]
+      summary: Create a deal record
+      description: |
+        Deal API 4.0 is the omnichannel deal repository (~2,800 data points per
+        deal). Public docs do not enumerate paths — schemas below are an
+        illustrative scaffold for partner integration planning, not an
+        authoritative contract.
+      operationId: createDeal
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.coxautoinc.com", description: "Cox Automotive Bridge" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Deal" }
+      responses:
+        "201":
+          description: Deal created.
+          headers:
+            Location: { schema: { type: string, format: uri } }
+    get:
+      tags: [Cox Bridge — Deal API]
+      summary: Search deals
+      operationId: searchDeals
+      x-coverage: placeholder
+      parameters:
+        - in: query
+          name: dealerId
+          schema: { type: string }
+        - in: query
+          name: status
+          schema: { type: string, enum: [DRAFT, PENDING, APPROVED, FUNDED, CANCELLED] }
+        - in: query
+          name: updatedSince
+          schema: { type: string, format: date-time }
+      responses:
+        "200":
+          description: Matching deals.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Deal" }
+
+  /bridge/deals/{dealId}:
+    parameters:
+      - in: path
+        name: dealId
+        required: true
+        schema: { type: string }
+    get:
+      tags: [Cox Bridge — Deal API]
+      summary: Get a deal
+      operationId: getDeal
+      x-coverage: placeholder
+      responses:
+        "200":
+          description: Deal.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Deal" } } }
+    patch:
+      tags: [Cox Bridge — Deal API]
+      summary: Update a deal
+      operationId: updateDeal
+      x-coverage: placeholder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Deal" }
+      responses:
+        "200":
+          description: Deal updated.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Deal" } } }
+
+  # ------------------------------------------------------------------------
+  # Cox Bridge — Inventory Solutions (gated)
+  # ------------------------------------------------------------------------
+  /bridge/inventory/vehicles:
+    get:
+      tags: [Cox Bridge — Inventory Solutions]
+      summary: Search dealer inventory
+      description: Live Market View / AutoGrade / Vehicle Intelligence Pricing roll up here. Path is illustrative.
+      operationId: searchInventoryVehicles
+      x-coverage: placeholder
+      parameters:
+        - in: query
+          name: dealerId
+          schema: { type: string }
+        - in: query
+          name: vin
+          schema: { type: string }
+        - in: query
+          name: stockNumber
+          schema: { type: string }
+        - in: query
+          name: condition
+          schema: { type: string, enum: [NEW, USED, CPO] }
+        - in: query
+          name: status
+          schema: { type: string, enum: [IN_STOCK, IN_TRANSIT, SOLD] }
+      responses:
+        "200":
+          description: Matching vehicles.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/InventoryVehicle" }
+
+  /bridge/inventory/vehicles/{vehicleId}:
+    get:
+      tags: [Cox Bridge — Inventory Solutions]
+      summary: Get a dealer inventory vehicle
+      operationId: getInventoryVehicle
+      x-coverage: placeholder
+      parameters:
+        - in: path
+          name: vehicleId
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Vehicle.
+          content: { application/json: { schema: { $ref: "#/components/schemas/InventoryVehicle" } } }
+
+  # ------------------------------------------------------------------------
+  # Cox Bridge — Wholesale Marketplace
+  # ------------------------------------------------------------------------
+  /bridge/wholesale/listings/search:
+    post:
+      tags: [Cox Bridge — Wholesale Marketplace]
+      summary: Search wholesale listings (Listings Search 1.x)
+      operationId: searchWholesaleListings
+      x-coverage: placeholder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SearchRequest" }
+      responses:
+        "200":
+          description: Listings.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SearchResultSet" }
+
+  /bridge/wholesale/taxonomy:
+    get:
+      tags: [Cox Bridge — Wholesale Marketplace]
+      summary: Get the wholesale taxonomy
+      operationId: getWholesaleTaxonomy
+      x-coverage: placeholder
+      responses:
+        "200":
+          description: Taxonomy.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: { type: array, items: { type: object } }
+
+  # ------------------------------------------------------------------------
+  # Cox Bridge — Vehicle Logistics
+  # ------------------------------------------------------------------------
+  /bridge/logistics/quotes:
+    post:
+      tags: [Cox Bridge — Vehicle Logistics]
+      summary: Request a transport quote
+      operationId: createLogisticsQuote
+      x-coverage: placeholder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TransportQuoteRequest" }
+      responses:
+        "201":
+          description: Quote.
+          content: { application/json: { schema: { $ref: "#/components/schemas/TransportQuote" } } }
+
+  /bridge/logistics/orders:
+    post:
+      tags: [Cox Bridge — Vehicle Logistics]
+      summary: Create a transport order
+      operationId: createLogisticsOrder
+      x-coverage: placeholder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TransportOrderInput" }
+      responses:
+        "201":
+          description: Order created.
+          headers:
+            Location: { schema: { type: string, format: uri } }
+
+  /bridge/logistics/orders/{orderId}:
+    get:
+      tags: [Cox Bridge — Vehicle Logistics]
+      summary: Get a transport order
+      operationId: getLogisticsOrder
+      x-coverage: placeholder
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Order.
+          content: { application/json: { schema: { $ref: "#/components/schemas/TransportOrder" } } }
+
+  # ------------------------------------------------------------------------
+  # Cox Bridge — DMS+
+  # ------------------------------------------------------------------------
+  /bridge/dms-plus/vehicles:
+    get:
+      tags: [Cox Bridge — DMS+]
+      summary: Pull vehicle records from DMS+
+      operationId: listDmsPlusVehicles
+      x-coverage: placeholder
+      parameters:
+        - in: query
+          name: dealerId
+          required: true
+          schema: { type: string }
+        - in: query
+          name: since
+          schema: { type: string, format: date-time }
+      responses:
+        "200":
+          description: Vehicles.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/InventoryVehicle" }
+
+  # ------------------------------------------------------------------------
+  # KBB — Valuation (inferred from third-party SDKs / public refs)
+  # ------------------------------------------------------------------------
+  /v1/vehicle/{vin}:
+    get:
+      tags: [KBB — Valuation]
+      summary: KBB VIN decode
+      operationId: kbbVinDecode
+      x-coverage: inferred
+      servers:
+        - { url: "https://api.kbb.com" }
+      parameters:
+        - { $ref: "#/components/parameters/VinPath" }
+        - { $ref: "#/components/parameters/KbbCampaignKeyHeader" }
+      responses:
+        "200":
+          description: Decoded vehicle.
+          content: { application/json: { schema: { $ref: "#/components/schemas/KbbVehicle" } } }
+
+  /v1/vehicle/makeModelYear:
+    get:
+      tags: [KBB — Valuation]
+      summary: List makes/models for a year and state
+      operationId: kbbMakeModelYear
+      x-coverage: inferred
+      servers:
+        - { url: "https://api.kbb.com" }
+      parameters:
+        - in: query
+          name: year
+          required: true
+          schema: { type: integer }
+        - in: query
+          name: state
+          required: true
+          schema: { type: string, enum: [NEW, USED] }
+      responses:
+        "200":
+          description: Make/model list.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/KbbMakeModel" }
+
+  /v1/pricing/default/{class}:
+    get:
+      tags: [KBB — Valuation]
+      summary: KBB pricing with default configuration
+      operationId: kbbPricingDefault
+      x-coverage: inferred
+      servers:
+        - { url: "https://api.kbb.com" }
+      parameters:
+        - in: path
+          name: class
+          required: true
+          schema: { type: string, enum: [new, used] }
+        - in: query
+          name: vehicleIds
+          required: true
+          schema:
+            type: array
+            items: { type: integer }
+        - in: query
+          name: zipcode
+          required: true
+          schema: { type: string }
+        - { $ref: "#/components/parameters/KbbCampaignKeyHeader" }
+      responses:
+        "200":
+          description: KBB price set.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  prices:
+                    type: array
+                    items: { $ref: "#/components/schemas/KbbPrice" }
+
+  /v1/cto/default:
+    get:
+      tags: [KBB — Cost To Own]
+      summary: 5-Year Cost to Own dataset for a vehicle
+      operationId: kbbCostToOwn
+      x-coverage: inferred
+      servers:
+        - { url: "https://api.kbb.com" }
+      parameters:
+        - in: query
+          name: vehicleIds
+          required: true
+          schema: { type: array, items: { type: integer } }
+        - in: query
+          name: zipcode
+          required: true
+          schema: { type: string }
+        - { $ref: "#/components/parameters/KbbCampaignKeyHeader" }
+      responses:
+        "200":
+          description: CTO data.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/KbbCostToOwn" }
+
+  /v1/reviews/expert:
+    get:
+      tags: [KBB — Valuation]
+      summary: KBB expert editorial reviews
+      operationId: kbbExpertReviews
+      x-coverage: inferred
+      servers:
+        - { url: "https://api.kbb.com" }
+      parameters:
+        - in: query
+          name: vehicleId
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Reviews.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  reviews:
+                    type: array
+                    items: { type: object }
+
+  # ------------------------------------------------------------------------
+  # vAuto — Provision (gated)
+  # ------------------------------------------------------------------------
+  /vauto/appraisals:
+    post:
+      tags: [vAuto — Provision]
+      summary: Submit a vehicle appraisal
+      description: vAuto External / VAuto Appraisal Api - 1.x. Endpoint paths gated.
+      operationId: createVautoAppraisal
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vauto.com" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Appraisal" }
+      responses:
+        "201":
+          description: Appraisal accepted.
+          headers:
+            Location: { schema: { type: string, format: uri } }
+
+  /vauto/appraisals/{appraisalId}:
+    get:
+      tags: [vAuto — Provision]
+      summary: Get a vAuto appraisal
+      operationId: getVautoAppraisal
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vauto.com" }
+      parameters:
+        - in: path
+          name: appraisalId
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Appraisal.
+          content: { application/json: { schema: { $ref: "#/components/schemas/Appraisal" } } }
+
+  /vauto/obd-realtime/{vin}:
+    get:
+      tags: [vAuto — Provision]
+      summary: Get the latest OBD telemetry for a VIN
+      operationId: getVautoObdRealtime
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vauto.com" }
+      parameters:
+        - { $ref: "#/components/parameters/VinPath" }
+      responses:
+        "200":
+          description: OBD reading.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  vin: { type: string }
+                  odometer: { type: integer }
+                  fuelLevel: { type: number }
+                  engineHours: { type: number }
+                  diagnosticTroubleCodes:
+                    type: array
+                    items: { type: string }
+                  readAt: { type: string, format: date-time }
+
+  # ------------------------------------------------------------------------
+  # Dealer.com (gated)
+  # ------------------------------------------------------------------------
+  /dealercom/inventory-feed:
+    get:
+      tags: [Dealer.com]
+      summary: Pull a dealer's inventory feed
+      operationId: getDealerComInventoryFeed
+      x-coverage: placeholder
+      parameters:
+        - in: query
+          name: dealerId
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Inventory feed.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/InventoryVehicle" }
+
+  /dealercom/leads:
+    post:
+      tags: [Dealer.com]
+      summary: Submit a lead from Dealer.com
+      operationId: createDealerComLead
+      x-coverage: placeholder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Lead" }
+      responses:
+        "201":
+          description: Lead accepted.
+
+  # ------------------------------------------------------------------------
+  # Dealertrack — Credit & Leads
+  # ------------------------------------------------------------------------
+  /dealertrack/credit-applications:
+    post:
+      tags: [Dealertrack — Credit & Leads]
+      summary: Submit a Dealertrack Credit Application (V2)
+      operationId: submitCreditApplication
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.dealertrack.com" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreditApplication" }
+      responses:
+        "202":
+          description: Application accepted for routing to lenders.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  applicationId: { type: string }
+                  status: { type: string }
+
+  /dealertrack/leads:
+    post:
+      tags: [Dealertrack — Credit & Leads]
+      summary: Submit a Dealertrack Lead (V2)
+      operationId: submitDealertrackLead
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.dealertrack.com" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Lead" }
+      responses:
+        "201":
+          description: Lead created.
+
+  /dealertrack/lenders:
+    get:
+      tags: [Dealertrack — Credit & Leads]
+      summary: Look up dealer / lender information
+      operationId: getDealerLenderInfo
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.dealertrack.com" }
+      parameters:
+        - in: query
+          name: dealerId
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Lender list.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  lenders:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        lenderId: { type: string }
+                        name: { type: string }
+                        relationshipStatus: { type: string }
+
+  # ------------------------------------------------------------------------
+  # Dealertrack — F&I
+  # ------------------------------------------------------------------------
+  /dealertrack/payoff-quotes:
+    post:
+      tags: [Dealertrack — F&I]
+      summary: Request a payoff quote
+      operationId: requestPayoffQuote
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.dealertrack.com" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [accountNumber, lenderId]
+              properties:
+                accountNumber: { type: string }
+                lenderId: { type: string }
+                vin: { type: string }
+                customer:
+                  $ref: "#/components/schemas/Customer"
+      responses:
+        "200":
+          description: Quote.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  quoteId: { type: string }
+                  payoffAmount: { type: number, format: float }
+                  goodThroughDate: { type: string, format: date }
+                  perDiem: { type: number, format: float }
+
+  /dealertrack/contracts:
+    post:
+      tags: [Dealertrack — F&I]
+      summary: Start an eContract
+      operationId: startContract
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.dealertrack.com" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                dealId: { type: string }
+                lenderId: { type: string }
+                vehicle: { $ref: "#/components/schemas/InventoryVehicle" }
+                buyer: { $ref: "#/components/schemas/Customer" }
+      responses:
+        "201":
+          description: Contract initialized.
+          headers:
+            Location: { schema: { type: string, format: uri } }
+
+  /dealertrack/contracts/{contractId}/signing:
+    post:
+      tags: [Dealertrack — F&I]
+      summary: Initiate contract signing for a deal
+      operationId: initiateContractSigning
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.dealertrack.com" }
+      parameters:
+        - in: path
+          name: contractId
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                signers:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      role: { type: string, enum: [BUYER, CO_BUYER, SELLER] }
+                      email: { type: string, format: email }
+      responses:
+        "202":
+          description: Signing initiated.
+
+  # ------------------------------------------------------------------------
+  # Dealertrack — Registration & Title
+  # ------------------------------------------------------------------------
+  /dealertrack/title-transactions:
+    post:
+      tags: [Dealertrack — Reg & Title]
+      summary: Submit a registration / title transaction
+      operationId: createTitleTransaction
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.dealertrack.com" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TitleTransaction" }
+      responses:
+        "201":
+          description: Transaction created.
+          content: { application/json: { schema: { $ref: "#/components/schemas/TitleTransaction" } } }
+
+  /dealertrack/title-transactions/{transactionId}:
+    get:
+      tags: [Dealertrack — Reg & Title]
+      summary: Get title transaction status
+      operationId: getTitleTransaction
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.dealertrack.com" }
+      parameters:
+        - in: path
+          name: transactionId
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Transaction.
+          content: { application/json: { schema: { $ref: "#/components/schemas/TitleTransaction" } } }
+
+  # ------------------------------------------------------------------------
+  # Dealertrack — Document Upload
+  # ------------------------------------------------------------------------
+  /dealertrack/documents:
+    post:
+      tags: [Dealertrack — Document Upload]
+      summary: Upload a document associated with a deal/application
+      operationId: uploadDealertrackDocument
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.dealertrack.com" }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, type]
+              properties:
+                file: { type: string, format: binary }
+                type:
+                  type: string
+                  enum: [DRIVERS_LICENSE, PROOF_OF_INCOME, PROOF_OF_RESIDENCE, INSURANCE, OTHER]
+                dealId: { type: string }
+                applicationId: { type: string }
+      responses:
+        "201":
+          description: Document accepted.
+
+  # ------------------------------------------------------------------------
+  # VinSolutions — Connect CRM (gated)
+  # ------------------------------------------------------------------------
+  # The Connect CRM developer portal (developer.vinsolutions.com) is partner-
+  # gated. The surface below reflects publicly-named product APIs (Call Details,
+  # Leads, Users, Organizations, Contacts, Vehicles) plus standard adjacent
+  # resources (Appointments, Tasks, Communications, Activities, Webhooks) that
+  # are universally expected in a dealer CRM. All paths/schemas are
+  # `x-coverage: placeholder` — confirm against partner docs before relying on
+  # any contract here.
+
+  # ---- Organizations (rooftops / dealerships) ----
+  /vinsolutions/organizations:
+    get:
+      tags: [VinSolutions — Organizations]
+      summary: List organizations (rooftops) accessible to the caller
+      operationId: listVsOrganizations
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      parameters:
+        - in: query
+          name: parentId
+          schema: { type: string }
+          description: Filter to children of a dealer group.
+        - in: query
+          name: status
+          schema: { type: string, enum: [ACTIVE, INACTIVE] }
+        - { $ref: "#/components/parameters/LimitQuery" }
+      responses:
+        "200":
+          description: Organizations.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/VsOrganization" }
+
+  /vinsolutions/organizations/{organizationId}:
+    parameters:
+      - in: path
+        name: organizationId
+        required: true
+        schema: { type: string }
+    get:
+      tags: [VinSolutions — Organizations]
+      summary: Get an organization (rooftop)
+      operationId: getVsOrganization
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      responses:
+        "200":
+          description: Organization.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VsOrganization" }
+    patch:
+      tags: [VinSolutions — Organizations]
+      summary: Update organization metadata
+      operationId: updateVsOrganization
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VsOrganization" }
+      responses:
+        "200":
+          description: Updated.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VsOrganization" }
+
+  # ---- Users ----
+  /vinsolutions/users:
+    get:
+      tags: [VinSolutions — Users]
+      summary: List Connect CRM users
+      operationId: listVsUsers
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      parameters:
+        - in: query
+          name: organizationId
+          schema: { type: string }
+        - in: query
+          name: role
+          schema:
+            type: string
+            enum: [SALES, BDC, MANAGER, FNI, ADMIN, SERVICE_ADVISOR]
+        - in: query
+          name: status
+          schema: { type: string, enum: [ACTIVE, INACTIVE] }
+        - { $ref: "#/components/parameters/LimitQuery" }
+      responses:
+        "200":
+          description: Users.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/VsUser" }
+    post:
+      tags: [VinSolutions — Users]
+      summary: Create a user
+      operationId: createVsUser
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VsUser" }
+      responses:
+        "201":
+          description: User created.
+          headers:
+            Location: { schema: { type: string, format: uri } }
+
+  /vinsolutions/users/{userId}:
+    parameters:
+      - in: path
+        name: userId
+        required: true
+        schema: { type: string }
+    get:
+      tags: [VinSolutions — Users]
+      summary: Get a user
+      operationId: getVsUser
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      responses:
+        "200":
+          description: User.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VsUser" }
+    patch:
+      tags: [VinSolutions — Users]
+      summary: Update a user
+      operationId: updateVsUser
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VsUser" }
+      responses:
+        "200":
+          description: Updated.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VsUser" }
+    delete:
+      tags: [VinSolutions — Users]
+      summary: Deactivate a user
+      operationId: deactivateVsUser
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      responses:
+        "204":
+          description: Deactivated.
+
+  # ---- Contacts ----
+  /vinsolutions/contacts:
+    get:
+      tags: [VinSolutions — Contacts]
+      summary: Search Connect CRM contacts
+      operationId: searchVsContacts
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      parameters:
+        - in: query
+          name: organizationId
+          schema: { type: string }
+        - in: query
+          name: email
+          schema: { type: string, format: email }
+        - in: query
+          name: phone
+          schema: { type: string }
+        - in: query
+          name: lastName
+          schema: { type: string }
+        - in: query
+          name: status
+          schema: { type: string, enum: [ACTIVE, INACTIVE, DUPLICATE, MERGED] }
+        - in: query
+          name: updatedSince
+          schema: { type: string, format: date-time }
+        - { $ref: "#/components/parameters/LimitQuery" }
+      responses:
+        "200":
+          description: Contacts.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/VsContact" }
+    post:
+      tags: [VinSolutions — Contacts]
+      summary: Create a contact
+      operationId: createVsContact
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VsContact" }
+      responses:
+        "201":
+          description: Contact created.
+          headers:
+            Location: { schema: { type: string, format: uri } }
+
+  /vinsolutions/contacts/{contactId}:
+    parameters:
+      - in: path
+        name: contactId
+        required: true
+        schema: { type: string }
+    get:
+      tags: [VinSolutions — Contacts]
+      summary: Get a contact
+      operationId: getVsContact
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      responses:
+        "200":
+          description: Contact.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VsContact" }
+    patch:
+      tags: [VinSolutions — Contacts]
+      summary: Update a contact
+      operationId: updateVsContact
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VsContact" }
+      responses:
+        "200":
+          description: Updated.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VsContact" }
+    delete:
+      tags: [VinSolutions — Contacts]
+      summary: Mark a contact inactive
+      operationId: deactivateVsContact
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      responses:
+        "204":
+          description: Deactivated.
+
+  /vinsolutions/contacts/{contactId}/merge:
+    post:
+      tags: [VinSolutions — Contacts]
+      summary: Merge a duplicate contact into this contact
+      operationId: mergeVsContact
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      parameters:
+        - in: path
+          name: contactId
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [duplicateContactId]
+              properties:
+                duplicateContactId: { type: string }
+                fieldsToPreferFromDuplicate:
+                  type: array
+                  items: { type: string }
+      responses:
+        "200":
+          description: Merge result.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VsContact" }
+
+  /vinsolutions/contacts/{contactId}/consents:
+    parameters:
+      - in: path
+        name: contactId
+        required: true
+        schema: { type: string }
+    get:
+      tags: [VinSolutions — Contacts]
+      summary: List a contact's communication consents
+      operationId: listVsContactConsents
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      responses:
+        "200":
+          description: Consents.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/VsContactConsent" }
+    post:
+      tags: [VinSolutions — Contacts]
+      summary: Record or update a contact's consent
+      operationId: upsertVsContactConsent
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VsContactConsent" }
+      responses:
+        "200":
+          description: Consent recorded.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VsContactConsent" }
+
+  # ---- Leads ----
+  /vinsolutions/leads:
+    get:
+      tags: [VinSolutions — Leads]
+      summary: List or search leads
+      operationId: listVsLeads
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      parameters:
+        - in: query
+          name: organizationId
+          schema: { type: string }
+        - in: query
+          name: ownerUserId
+          schema: { type: string }
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [NEW, WORKING, CONTACTED, APPT_SET, SOLD, LOST, INACTIVE]
+        - in: query
+          name: source
+          schema: { type: string }
+        - in: query
+          name: receivedSince
+          schema: { type: string, format: date-time }
+        - { $ref: "#/components/parameters/LimitQuery" }
+      responses:
+        "200":
+          description: Leads.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/VsLead" }
+    post:
+      tags: [VinSolutions — Leads]
+      summary: Submit an inbound lead (JSON)
+      description: |
+        Accepts a Connect CRM lead in JSON form. The same payload is accepted in
+        ADF/XML form at `/vinsolutions/leads/adf`. Returns the routed lead with
+        owner assigned.
+      operationId: submitVsLead
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VsLead" }
+      responses:
+        "201":
+          description: Lead accepted and routed.
+          headers:
+            Location: { schema: { type: string, format: uri } }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VsLead" }
+
+  /vinsolutions/leads/adf:
+    post:
+      tags: [VinSolutions — Leads]
+      summary: Submit an inbound lead in ADF / XML form
+      description: Industry-standard Auto-lead Data Format (ADF) XML payload.
+      operationId: submitVsLeadAdf
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      requestBody:
+        required: true
+        content:
+          application/xml:
+            schema:
+              type: string
+              description: ADF XML document (root `<adf>` element).
+      responses:
+        "201":
+          description: Lead accepted.
+
+  /vinsolutions/leads/{leadId}:
+    parameters:
+      - in: path
+        name: leadId
+        required: true
+        schema: { type: string }
+    get:
+      tags: [VinSolutions — Leads]
+      summary: Get a lead
+      operationId: getVsLead
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      responses:
+        "200":
+          description: Lead.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VsLead" }
+    patch:
+      tags: [VinSolutions — Leads]
+      summary: Update lead status / fields
+      operationId: updateVsLead
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VsLead" }
+      responses:
+        "200":
+          description: Lead updated.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VsLead" }
+
+  /vinsolutions/leads/{leadId}/assign:
+    post:
+      tags: [VinSolutions — Leads]
+      summary: Assign or reassign a lead's owner
+      operationId: assignVsLead
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      parameters:
+        - in: path
+          name: leadId
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId: { type: string }
+                reason: { type: string }
+      responses:
+        "200":
+          description: Lead reassigned.
+
+  # ---- Vehicles (vehicles-of-interest on a contact) ----
+  /vinsolutions/contacts/{contactId}/vehicles:
+    parameters:
+      - in: path
+        name: contactId
+        required: true
+        schema: { type: string }
+    get:
+      tags: [VinSolutions — Vehicles]
+      summary: List vehicles of interest for a contact
+      operationId: listVsContactVehicles
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      responses:
+        "200":
+          description: Vehicles.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/VsVehicleOfInterest" }
+    post:
+      tags: [VinSolutions — Vehicles]
+      summary: Add a vehicle of interest for a contact
+      operationId: addVsContactVehicle
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VsVehicleOfInterest" }
+      responses:
+        "201":
+          description: Added.
+          headers:
+            Location: { schema: { type: string, format: uri } }
+
+  /vinsolutions/contacts/{contactId}/vehicles/{vehicleId}:
+    parameters:
+      - in: path
+        name: contactId
+        required: true
+        schema: { type: string }
+      - in: path
+        name: vehicleId
+        required: true
+        schema: { type: string }
+    get:
+      tags: [VinSolutions — Vehicles]
+      summary: Get a vehicle of interest
+      operationId: getVsContactVehicle
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      responses:
+        "200":
+          description: Vehicle.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VsVehicleOfInterest" }
+    patch:
+      tags: [VinSolutions — Vehicles]
+      summary: Update a vehicle of interest
+      operationId: updateVsContactVehicle
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VsVehicleOfInterest" }
+      responses:
+        "200":
+          description: Updated.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VsVehicleOfInterest" }
+    delete:
+      tags: [VinSolutions — Vehicles]
+      summary: Remove a vehicle of interest
+      operationId: removeVsContactVehicle
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      responses:
+        "204":
+          description: Removed.
+
+  # ---- Appointments ----
+  /vinsolutions/appointments:
+    get:
+      tags: [VinSolutions — Appointments]
+      summary: List appointments
+      operationId: listVsAppointments
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      parameters:
+        - in: query
+          name: organizationId
+          schema: { type: string }
+        - in: query
+          name: userId
+          schema: { type: string }
+        - in: query
+          name: contactId
+          schema: { type: string }
+        - in: query
+          name: scheduledFrom
+          schema: { type: string, format: date-time }
+        - in: query
+          name: scheduledTo
+          schema: { type: string, format: date-time }
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [SCHEDULED, CONFIRMED, ARRIVED, NO_SHOW, COMPLETED, CANCELLED]
+        - { $ref: "#/components/parameters/LimitQuery" }
+      responses:
+        "200":
+          description: Appointments.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/VsAppointment" }
+    post:
+      tags: [VinSolutions — Appointments]
+      summary: Create an appointment
+      operationId: createVsAppointment
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VsAppointment" }
+      responses:
+        "201":
+          description: Appointment created.
+          headers:
+            Location: { schema: { type: string, format: uri } }
+
+  /vinsolutions/appointments/{appointmentId}:
+    parameters:
+      - in: path
+        name: appointmentId
+        required: true
+        schema: { type: string }
+    get:
+      tags: [VinSolutions — Appointments]
+      summary: Get an appointment
+      operationId: getVsAppointment
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      responses:
+        "200":
+          description: Appointment.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VsAppointment" }
+    patch:
+      tags: [VinSolutions — Appointments]
+      summary: Reschedule or update an appointment
+      operationId: updateVsAppointment
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VsAppointment" }
+      responses:
+        "200":
+          description: Updated.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VsAppointment" }
+    delete:
+      tags: [VinSolutions — Appointments]
+      summary: Cancel an appointment
+      operationId: cancelVsAppointment
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      responses:
+        "204":
+          description: Cancelled.
+
+  # ---- Tasks ----
+  /vinsolutions/tasks:
+    get:
+      tags: [VinSolutions — Tasks]
+      summary: List tasks
+      operationId: listVsTasks
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      parameters:
+        - in: query
+          name: assignedUserId
+          schema: { type: string }
+        - in: query
+          name: contactId
+          schema: { type: string }
+        - in: query
+          name: leadId
+          schema: { type: string }
+        - in: query
+          name: status
+          schema: { type: string, enum: [OPEN, COMPLETED, CANCELLED] }
+        - in: query
+          name: dueBefore
+          schema: { type: string, format: date-time }
+        - { $ref: "#/components/parameters/LimitQuery" }
+      responses:
+        "200":
+          description: Tasks.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/VsTask" }
+    post:
+      tags: [VinSolutions — Tasks]
+      summary: Create a task
+      operationId: createVsTask
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VsTask" }
+      responses:
+        "201":
+          description: Task created.
+          headers:
+            Location: { schema: { type: string, format: uri } }
+
+  /vinsolutions/tasks/{taskId}:
+    parameters:
+      - in: path
+        name: taskId
+        required: true
+        schema: { type: string }
+    get:
+      tags: [VinSolutions — Tasks]
+      summary: Get a task
+      operationId: getVsTask
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      responses:
+        "200":
+          description: Task.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VsTask" }
+    patch:
+      tags: [VinSolutions — Tasks]
+      summary: Update or complete a task
+      operationId: updateVsTask
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VsTask" }
+      responses:
+        "200":
+          description: Updated.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VsTask" }
+
+  # ---- Communications ----
+  /vinsolutions/communications/emails:
+    post:
+      tags: [VinSolutions — Communications]
+      summary: Send an outbound email to a contact
+      operationId: sendVsEmail
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VsEmail" }
+      responses:
+        "202":
+          description: Email queued for delivery.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VsEmail" }
+
+  /vinsolutions/communications/sms:
+    post:
+      tags: [VinSolutions — Communications]
+      summary: Send an outbound SMS to a contact
+      operationId: sendVsSms
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VsSms" }
+      responses:
+        "202":
+          description: SMS queued for delivery.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VsSms" }
+
+  /vinsolutions/contacts/{contactId}/communications:
+    get:
+      tags: [VinSolutions — Communications]
+      summary: List a contact's email + SMS history
+      operationId: listVsContactCommunications
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      parameters:
+        - in: path
+          name: contactId
+          required: true
+          schema: { type: string }
+        - in: query
+          name: channel
+          schema: { type: string, enum: [EMAIL, SMS] }
+        - in: query
+          name: since
+          schema: { type: string, format: date-time }
+        - { $ref: "#/components/parameters/LimitQuery" }
+      responses:
+        "200":
+          description: Communications history.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      oneOf:
+                        - $ref: "#/components/schemas/VsEmail"
+                        - $ref: "#/components/schemas/VsSms"
+
+  # ---- Call Details ----
+  /vinsolutions/call-details:
+    get:
+      tags: [VinSolutions — Call Details]
+      summary: List call records
+      operationId: listVsCallDetails
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      parameters:
+        - in: query
+          name: organizationId
+          schema: { type: string }
+        - in: query
+          name: contactId
+          schema: { type: string }
+        - in: query
+          name: direction
+          schema: { type: string, enum: [INBOUND, OUTBOUND] }
+        - in: query
+          name: since
+          schema: { type: string, format: date-time }
+        - in: query
+          name: until
+          schema: { type: string, format: date-time }
+        - { $ref: "#/components/parameters/LimitQuery" }
+      responses:
+        "200":
+          description: Call records.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/VsCallDetail" }
+
+  /vinsolutions/call-details/{callId}:
+    get:
+      tags: [VinSolutions — Call Details]
+      summary: Get a single call record
+      description: The Call Details API is the only VinSolutions API surface partially named in Cox public I/O docs.
+      operationId: getVinSolutionsCallDetails
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      parameters:
+        - in: path
+          name: callId
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Call detail.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VsCallDetail" }
+
+  /vinsolutions/call-details/{callId}/recording:
+    get:
+      tags: [VinSolutions — Call Details]
+      summary: Download a call recording (audio)
+      operationId: getVsCallRecording
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      parameters:
+        - in: path
+          name: callId
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Audio file.
+          content:
+            audio/mpeg:
+              schema: { type: string, format: binary }
+            audio/wav:
+              schema: { type: string, format: binary }
+
+  # ---- Activities ----
+  /vinsolutions/contacts/{contactId}/activities:
+    get:
+      tags: [VinSolutions — Activities]
+      summary: Get the activity stream for a contact
+      operationId: listVsContactActivities
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      parameters:
+        - in: path
+          name: contactId
+          required: true
+          schema: { type: string }
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [WEB_VISIT, EMAIL_OPEN, EMAIL_CLICK, EMAIL_REPLY, FORM_SUBMIT, CALL, SMS, APPOINTMENT, TASK, NOTE]
+        - in: query
+          name: since
+          schema: { type: string, format: date-time }
+        - { $ref: "#/components/parameters/LimitQuery" }
+      responses:
+        "200":
+          description: Activities.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/VsActivity" }
+
+  # ---- Webhooks ----
+  /vinsolutions/webhooks:
+    get:
+      tags: [VinSolutions — Webhooks]
+      summary: List registered webhooks
+      operationId: listVsWebhooks
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      responses:
+        "200":
+          description: Webhooks.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/VsWebhook" }
+    post:
+      tags: [VinSolutions — Webhooks]
+      summary: Register a webhook
+      operationId: createVsWebhook
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/VsWebhook" }
+      responses:
+        "201":
+          description: Webhook registered.
+          headers:
+            Location: { schema: { type: string, format: uri } }
+
+  /vinsolutions/webhooks/{webhookId}:
+    parameters:
+      - in: path
+        name: webhookId
+        required: true
+        schema: { type: string }
+    get:
+      tags: [VinSolutions — Webhooks]
+      summary: Get a webhook
+      operationId: getVsWebhook
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      responses:
+        "200":
+          description: Webhook.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/VsWebhook" }
+    delete:
+      tags: [VinSolutions — Webhooks]
+      summary: Delete a webhook registration
+      operationId: deleteVsWebhook
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.vinsolutions.com" }
+      responses:
+        "204":
+          description: Deleted.
+
+  # ------------------------------------------------------------------------
+  # Xtime / Service (gated)
+  # ------------------------------------------------------------------------
+  /xtime/appointments:
+    post:
+      tags: [Xtime / Service]
+      summary: Create a service appointment
+      operationId: createServiceAppointment
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.xtime.com" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ServiceAppointment" }
+      responses:
+        "201":
+          description: Appointment created.
+
+  /xtime/appointments/{appointmentId}:
+    get:
+      tags: [Xtime / Service]
+      summary: Get a service appointment
+      operationId: getServiceAppointment
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.xtime.com" }
+      parameters:
+        - in: path
+          name: appointmentId
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Appointment.
+          content: { application/json: { schema: { $ref: "#/components/schemas/ServiceAppointment" } } }
+
+  /xtime/service-catalog:
+    get:
+      tags: [Xtime / Service]
+      summary: List service operations available for a dealer
+      operationId: getServiceCatalog
+      x-coverage: placeholder
+      servers:
+        - { url: "https://api.xtime.com" }
+      parameters:
+        - in: query
+          name: dealerId
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Service operations.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  operations:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        operationCode: { type: string }
+                        description: { type: string }
+                        defaultPrice: { type: number, format: float }
+                        estimatedDurationMinutes: { type: integer }
+
+components:
+  securitySchemes:
+    manheimOAuth:
+      type: oauth2
+      description: >-
+        OAuth 2.0 issued via Cox Automotive's Mashery gateway. Client credentials
+        are a Mashery `package key` + `secret`. Both the `client_credentials` and
+        `password` grant types are supported.
+      flows:
+        clientCredentials:
+          tokenUrl: https://api.manheim.com/oauth2/token.oauth2
+          scopes:
+            "inventory:customer": Inventory/consignment/sales/purchases operations.
+            "search:third-party": Search and taxonomy operations.
+            "openid": OpenID Connect.
+            "profile": Profile data on the access token.
+        password:
+          tokenUrl: https://api.manheim.com/oauth2/token.oauth2
+          scopes:
+            "inventory:customer": Inventory/consignment/sales/purchases operations.
+            "search:third-party": Search and taxonomy operations.
+            "openid": OpenID Connect.
+            "profile": Profile data on the access token.
+    coxBridgeOAuth:
+      type: oauth2
+      description: Cox Automotive Bridge ID — shared OAuth via Mashery for Deal API / Inventory / Dealertrack / vAuto / VinSolutions / Xtime.
+      flows:
+        clientCredentials:
+          tokenUrl: https://api.coxautoinc.com/oauth2/token
+          scopes: {}
+    kbbApiKey:
+      type: apiKey
+      in: header
+      name: x-api-key
+      description: KBB API key (issued via developer.kbb.com partner registration).
+
+  parameters:
+    IdPath:
+      in: path
+      name: id
+      required: true
+      schema: { type: string }
+      description: Resource identifier (UUID or numeric).
+    VinPath:
+      in: path
+      name: vin
+      required: true
+      schema:
+        type: string
+        minLength: 17
+        maxLength: 17
+        pattern: "^[A-HJ-NPR-Z0-9]{17}$"
+    YearPath:
+      in: path
+      name: year
+      required: true
+      schema: { type: integer, minimum: 1900, maximum: 2100 }
+    MakePath:
+      in: path
+      name: make
+      required: true
+      schema: { type: string }
+    ModelPath:
+      in: path
+      name: model
+      required: true
+      schema: { type: string }
+    LimitQuery:
+      in: query
+      name: limit
+      schema: { type: integer, minimum: 1, maximum: 500, default: 25 }
+    DirectionQuery:
+      in: query
+      name: direction
+      schema: { type: string, enum: [next, previous] }
+    CountryQuery:
+      in: query
+      name: country
+      schema: { type: string, enum: [USA, CAN] }
+    OdometerQuery:
+      in: query
+      name: odometer
+      schema: { type: integer, minimum: 0 }
+    RegionQuery:
+      in: query
+      name: region
+      schema: { type: string, enum: [SE, NE, MW, SW, WC, NA] }
+    ZipCodeQuery:
+      in: query
+      name: zipCode
+      schema: { type: string }
+    ColorQuery:
+      in: query
+      name: color
+      schema: { type: string }
+    GradeQuery:
+      in: query
+      name: grade
+      schema: { type: string, description: "Grade code 10–50 (≡ 1.0–5.0)." }
+    StartTimeQuery:
+      in: query
+      name: startTime
+      required: true
+      schema: { type: string, format: date-time }
+    EndTimeQuery:
+      in: query
+      name: endTime
+      required: true
+      schema: { type: string, format: date-time }
+    KbbCampaignKeyHeader:
+      in: header
+      name: campaign-key
+      required: true
+      schema: { type: string }
+      description: KBB campaign key tied to the API consumer.
+
+  responses:
+    ErrorResponse:
+      description: Standard error payload.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+  schemas:
+    # ----------- Shared / utility -----------
+    Error:
+      type: object
+      properties:
+        status: { type: integer }
+        code: { type: string }
+        message: { type: string }
+        details:
+          type: array
+          items: { type: object }
+    AccessTokenResponse:
+      type: object
+      properties:
+        access_token: { type: string }
+        token_type: { type: string, example: bearer }
+        expires_in: { type: integer }
+        scope: { type: string }
+    TokenIntrospection:
+      type: object
+      properties:
+        active: { type: boolean }
+        scope: { type: string }
+        client_id: { type: string }
+        exp: { type: integer }
+        iss: { type: string }
+        manheim_token_type: { type: string }
+        grant_type: { type: string }
+        sub: { type: string }
+        mashery_user_context: { type: object }
+        ping_session: { type: object }
+        ping_token: { type: string }
+    Href:
+      type: object
+      properties:
+        href: { type: string, format: uri }
+    PagedCollection:
+      type: object
+      properties:
+        href: { type: string, format: uri }
+        count: { type: integer }
+        next:
+          $ref: "#/components/schemas/Href"
+        previous:
+          $ref: "#/components/schemas/Href"
+        first:
+          $ref: "#/components/schemas/Href"
+    StringCollection:
+      type: object
+      properties:
+        items:
+          type: array
+          items: { type: string }
+    Address:
+      type: object
+      properties:
+        address1: { type: string }
+        address2: { type: string }
+        address3: { type: string }
+        city: { type: string }
+        stateProvinceRegion: { type: string }
+        state: { type: string }
+        country: { type: string }
+        postalCode: { type: string }
+        latitude: { type: number, format: float }
+        longitude: { type: number, format: float }
+    Contact:
+      type: object
+      properties:
+        phone: { type: string }
+        fax: { type: string }
+        email: { type: string, format: email }
+        homeUrl: { type: string, format: uri }
+        contactName: { type: string }
+        companyName: { type: string }
+        manheimAccountNumber: { type: string }
+    Customer:
+      type: object
+      properties:
+        firstName: { type: string }
+        lastName: { type: string }
+        email: { type: string, format: email }
+        phone: { type: string }
+        address: { $ref: "#/components/schemas/Address" }
+        dateOfBirth: { type: string, format: date }
+        ssnLast4: { type: string }
+
+    # ----------- Manheim core -----------
+    Location:
+      type: object
+      properties:
+        href: { type: string, format: uri }
+        locationType: { type: string, enum: [AUCTION, DISTRIBUTION_CENTER, OFFSITE] }
+        locationSubType: { type: string }
+        operatedBy: { type: string, enum: [MANHEIM, ADESA, ABC, INDEPENDENT] }
+        locationName: { type: string }
+        locationCode: { type: string }
+        address: { $ref: "#/components/schemas/Address" }
+        contactPhone: { type: string }
+        secondaryPhone: { type: string }
+        contact: { $ref: "#/components/schemas/Contact" }
+        locationPersonnel:
+          type: array
+          items: { type: object }
+        timeZone: { type: string }
+        locationActive: { type: boolean }
+        locationInformation: { type: string }
+        hrLocationCode: { type: string }
+        numberOfLanes: { type: integer }
+        auctionConverted: { type: boolean }
+        convertedDate: { type: string, format: date }
+        saleDays:
+          type: array
+          items: { type: string }
+        systemId: { type: string }
+        visible: { type: boolean }
+        region: { type: string }
+    LocationCollection:
+      allOf:
+        - $ref: "#/components/schemas/PagedCollection"
+        - type: object
+          properties:
+            items:
+              type: array
+              items: { $ref: "#/components/schemas/Location" }
+    Region:
+      type: object
+      properties:
+        href: { type: string, format: uri }
+        id: { type: string }
+        code: { type: string, enum: [SE, NE, MW, SW, WC, NA] }
+        name: { type: string }
+
+    UnitDescription:
+      type: object
+      properties:
+        modelYear: { type: integer }
+        make: { type: string }
+        model: { type: string }
+        trim: { type: string }
+        body: { type: string }
+        interiorColor:
+          type: object
+          properties:
+            code: { type: string }
+            description: { type: string }
+        exteriorColor:
+          type: object
+          properties:
+            code: { type: string }
+            description: { type: string }
+        engine:
+          type: object
+          properties:
+            type: { type: string }
+            horsepower: { type: integer }
+            displacement: { type: string }
+            fuel: { type: string }
+        transmission: { type: string, enum: [AUTOMATIC, MANUAL, CVT] }
+        interiorType: { type: string }
+        roofType: { type: string }
+        driveType: { type: string }
+        audio:
+          type: array
+          items: { type: string }
+        doorCount: { type: integer }
+        options:
+          type: array
+          items: { type: string }
+    Odometer:
+      type: object
+      properties:
+        reading: { type: integer }
+        units: { type: string, enum: [MILES, KILOMETERS] }
+        digits: { type: integer }
+        type: { type: string, enum: [ACTUAL, NOT_ACTUAL, EXCEEDS_MECHANICAL_LIMITS] }
+    TitleInfo:
+      type: object
+      properties:
+        number: { type: string }
+        state: { type: string }
+        notRequired: { type: boolean }
+        receivedDate: { type: string, format: date }
+        location: { type: string }
+        operatingLocation: { $ref: "#/components/schemas/Href" }
+        branding: { type: string }
+        problem: { type: string }
+        present: { type: boolean }
+    UnitInput:
+      type: object
+      required: [type, vin, contact]
+      properties:
+        type: { type: string, enum: [PASSENGER_VEHICLE, UNKNOWN] }
+        subtype: { type: string }
+        vin: { type: string }
+        contact: { $ref: "#/components/schemas/Contact" }
+        customerReferenceID: { type: string }
+        description: { $ref: "#/components/schemas/UnitDescription" }
+        odometer: { $ref: "#/components/schemas/Odometer" }
+        physicalLocation:
+          type: object
+          properties:
+            name: { type: string }
+            type: { type: string }
+            operatingLocation: { $ref: "#/components/schemas/Href" }
+            address: { type: string }
+            city: { type: string }
+            state: { type: string }
+            zip: { type: string }
+        conditionReports:
+          type: array
+          items:
+            type: object
+            properties:
+              source: { type: string }
+              href: { type: string, format: uri }
+        condition:
+          type: object
+          properties:
+            frameDamage: { type: boolean }
+            priorPaint:
+              type: array
+              items: { type: string }
+        title: { $ref: "#/components/schemas/TitleInfo" }
+        images:
+          type: array
+          items:
+            type: object
+            properties:
+              type: { type: string }
+              href: { type: string, format: uri }
+    Unit:
+      allOf:
+        - $ref: "#/components/schemas/UnitInput"
+        - type: object
+          properties:
+            href: { type: string, format: uri }
+            active: { type: boolean }
+            updatedOn: { type: string, format: date-time }
+            createdOn: { type: string, format: date-time }
+            lastActiveOn: { type: string, format: date-time }
+            manheimAccountNumber: { type: string }
+            vehicle: { $ref: "#/components/schemas/Href" }
+            customer: { $ref: "#/components/schemas/Href" }
+            account: { $ref: "#/components/schemas/Href" }
+            owner:
+              type: object
+              additionalProperties: true
+            orders: { $ref: "#/components/schemas/Href" }
+            offerings: { $ref: "#/components/schemas/Href" }
+            consignments: { $ref: "#/components/schemas/Href" }
+            media: { $ref: "#/components/schemas/Href" }
+            disclosures: { $ref: "#/components/schemas/Href" }
+            ownerReferences: { $ref: "#/components/schemas/Href" }
+            sellerDescriptions: { $ref: "#/components/schemas/Href" }
+            announcements: { $ref: "#/components/schemas/Href" }
+            vehicleLocations: { $ref: "#/components/schemas/Href" }
+            lifecycles: { $ref: "#/components/schemas/Href" }
+            inventoryUnitProviders: { $ref: "#/components/schemas/Href" }
+            prices: { $ref: "#/components/schemas/Href" }
+    UnitCollection:
+      allOf:
+        - $ref: "#/components/schemas/PagedCollection"
+        - type: object
+          properties:
+            items:
+              type: array
+              items: { $ref: "#/components/schemas/Unit" }
+
+    Consignment:
+      type: object
+      properties:
+        href: { type: string, format: uri }
+        unit: { $ref: "#/components/schemas/Href" }
+        checkInDate: { type: string, format: date-time }
+        status: { type: string, enum: [ACTIVE, CHECKED_IN, CHECKED_OUT, CANCELLED] }
+        operatingLocation: { $ref: "#/components/schemas/Href" }
+        customerId: { type: string }
+        manheimAccountNumber: { type: string }
+        updatedOn: { type: string, format: date-time }
+        createdOn: { type: string, format: date-time }
+        dispositionCode: { type: string }
+        offsite: { type: boolean }
+        categoryCode: { type: string }
+        referenceId:
+          type: object
+          properties:
+            workOrderNumber: { type: string }
+            sblu: { type: string }
+        images:
+          type: object
+          properties:
+            current: { $ref: "#/components/schemas/Href" }
+        orders:
+          type: object
+          properties:
+            href: { type: string, format: uri }
+            capture: { $ref: "#/components/schemas/Href" }
+            condition: { $ref: "#/components/schemas/Href" }
+            imaging: { $ref: "#/components/schemas/Href" }
+        lifecycle: { $ref: "#/components/schemas/Href" }
+        offerings: { $ref: "#/components/schemas/Href" }
+        transportations:
+          type: object
+          properties:
+            inbound:
+              type: object
+              properties:
+                dropoff: { $ref: "#/components/schemas/Href" }
+    ConsignmentCollection:
+      allOf:
+        - $ref: "#/components/schemas/PagedCollection"
+        - type: object
+          properties:
+            items:
+              type: array
+              items: { $ref: "#/components/schemas/Consignment" }
+
+    ReconInventory:
+      type: object
+      properties:
+        href: { type: string, format: uri }
+        referenceId:
+          type: object
+          properties:
+            workOrderNumber: { type: string }
+            clientReferenceID: { type: string }
+        owner:
+          type: object
+          properties:
+            manheimAccountNumber: { type: string }
+            companyName: { type: string }
+        vehicleDescription:
+          type: object
+          properties:
+            VIN: { type: string }
+            modelYear: { type: integer }
+            make: { type: string }
+            model: { type: string }
+            trim: { type: string }
+            mileage: { type: integer }
+            exteriorColor: { type: string }
+        auctionLocation:
+          type: object
+          properties:
+            locationCode: { type: string }
+            lotLocation: { type: string }
+            operatingLocation: { $ref: "#/components/schemas/Href" }
+        orders:
+          type: object
+          properties:
+            reconOrder: { $ref: "#/components/schemas/Href" }
+    ReconOrder:
+      type: object
+      properties:
+        inventory:
+          type: object
+          properties:
+            href: { type: string, format: uri }
+            vin: { type: string }
+        orderDates:
+          type: object
+          properties:
+            checkInDate: { type: string, format: date-time }
+            checkOutDate: { type: string, format: date-time }
+            repairStartDate: { type: string, format: date-time }
+            auditCompleteDate: { type: string, format: date-time }
+            mechInspectStartDate: { type: string, format: date-time }
+            deliveryCompleteDate: { type: string, format: date-time }
+            confirmedRejectionDate: { type: string, format: date-time }
+        conditionReport:
+          type: object
+          properties:
+            grade: { type: string }
+            URL: { type: string, format: uri }
+            completedTimestamp: { type: string, format: date-time }
+        status:
+          type: object
+          properties:
+            activeTask: { type: string }
+        originalEstimates:
+          $ref: "#/components/schemas/ReconAmounts"
+        currentEstimates:
+          $ref: "#/components/schemas/ReconAmounts"
+        originalApprovals:
+          $ref: "#/components/schemas/ReconAmounts"
+        currentApprovals:
+          $ref: "#/components/schemas/ReconAmounts"
+        measurement:
+          type: array
+          items: { type: object }
+        services: { $ref: "#/components/schemas/Href" }
+        rejection:
+          type: object
+          properties:
+            rejected: { type: boolean }
+            rejected_reason: { type: string }
+    ReconAmounts:
+      type: object
+      properties:
+        amount:
+          type: object
+          properties:
+            reconFees: { type: number, format: float }
+            labor: { type: number, format: float }
+            parts: { type: number, format: float }
+            total: { type: number, format: float }
+        completeTimestamp: { type: string, format: date-time }
+        approverUserName: { type: string }
+    ReconServices:
+      type: object
+      properties:
+        reconOrder: { $ref: "#/components/schemas/Href" }
+        services:
+          type: array
+          items: { $ref: "#/components/schemas/ReconService" }
+        loopback: { type: boolean }
+        loopBackTimestamps:
+          type: array
+          items: { type: string, format: date-time }
+        overallImages:
+          type: array
+          items: { $ref: "#/components/schemas/Image" }
+    ReconService:
+      type: object
+      properties:
+        serviceType: { type: string }
+        serviceId: { type: string }
+        eta: { type: string, format: date-time }
+        productId: { type: string }
+        productName: { type: string }
+        estimatedItemId: { type: string }
+        inspectionItemName: { type: string }
+        inspectionItemType: { type: string }
+        itemCode: { type: string }
+        itemDesc: { type: string }
+        subItemCode: { type: string }
+        damageCode: { type: string }
+        damageDesc: { type: string }
+        severityCode: { type: string }
+        severityDesc: { type: string }
+        actionDesc: { type: string }
+        actionCode: { type: string }
+        laborHours: { type: number, format: float }
+        paintHours: { type: number, format: float }
+        estimateAmount: { type: number, format: float }
+        approvedAmount: { type: number, format: float }
+        currency: { type: string }
+        partVendor: { type: string }
+        partNumber: { type: string }
+        approvedFlag: { type: boolean }
+        skippedFlag: { type: boolean }
+        shopCode: { type: string }
+        shopName: { type: string }
+        status: { type: string }
+        inspectedTimestamp: { type: string, format: date-time }
+        estimatedTimestamp: { type: string, format: date-time }
+        approvedTimestamp: { type: string, format: date-time }
+        fulfilledTimestamp: { type: string, format: date-time }
+        qcTimestamp: { type: string, format: date-time }
+        dotTin: { type: string }
+        tireAspectRatio: { type: string }
+        tireConstruction: { type: string }
+        tireLoadIndex: { type: string }
+        tireManufacturer: { type: string }
+        tireModel: { type: string }
+        tireRimDiameter: { type: string }
+        tireSpeed_rating: { type: string }
+        tireType: { type: string }
+        tireWidth: { type: string }
+        sublet: { type: boolean }
+        vendorName: { type: string }
+        serviceImages:
+          type: array
+          items: { $ref: "#/components/schemas/Image" }
+
+    Valuation:
+      type: object
+      properties:
+        id: { type: string }
+        edition: { type: string }
+        href: { type: string, format: uri }
+        description: { $ref: "#/components/schemas/UnitDescription" }
+        mileage:
+          type: object
+          properties:
+            adjustedAverage: { type: integer }
+        adjustedPricing:
+          type: object
+          properties:
+            wholesale: { type: number, format: float }
+            wholesaleClean: { type: number, format: float }
+            wholesaleAverage: { type: number, format: float }
+            wholesaleRough: { type: number, format: float }
+            xclean: { type: number, format: float }
+            clean: { type: number, format: float }
+            average: { type: number, format: float }
+            rough: { type: number, format: float }
+            extraClean: { type: number, format: float }
+            grade: { type: number, format: float }
+            retail: { type: number, format: float }
+            adjustedBy:
+              type: object
+              additionalProperties: { type: number, format: float }
+        averageOdometer: { type: integer }
+        averageGrade: { type: number, format: float }
+        sampleSize: { type: integer }
+        odometerUnits: { type: string, enum: [MILES, KILOMETERS] }
+        currency: { type: string }
+        bestMatch: { type: boolean }
+        country: { type: string }
+        requestedDate: { type: string, format: date }
+    ValuationCollection:
+      type: object
+      properties:
+        href: { type: string, format: uri }
+        count: { type: integer }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Valuation" }
+    ForecastValuation:
+      allOf:
+        - $ref: "#/components/schemas/Valuation"
+        - type: object
+          properties:
+            forecastDate: { type: string, format: date }
+            forecastedPricing:
+              type: object
+              additionalProperties: { type: number, format: float }
+            adjustedForecastPricing:
+              type: object
+              properties:
+                wholesale: { type: number, format: float }
+                adjustedBy:
+                  type: object
+                  properties:
+                    Color: { type: number, format: float }
+                    Grade: { type: number, format: float }
+                    Odometer: { type: number, format: float }
+                    Region: { type: number, format: float }
+            forecastedAverageOdometer: { type: integer }
+            forecastedAverageGrade: { type: number, format: float }
+    ForecastValuationCollection:
+      type: object
+      properties:
+        href: { type: string, format: uri }
+        count: { type: integer }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/ForecastValuation" }
+    BatchValuationCollection:
+      type: object
+      properties:
+        href: { type: string, format: uri }
+        count: { type: integer }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              href: { type: string, format: uri }
+              count: { type: integer }
+              items:
+                type: array
+                items: { $ref: "#/components/schemas/Valuation" }
+              errors:
+                type: array
+                items: { $ref: "#/components/schemas/Error" }
+
+    OfferingInput:
+      type: object
+      properties:
+        unit: { $ref: "#/components/schemas/Href" }
+        consignment: { $ref: "#/components/schemas/Href" }
+        floorPrice: { type: number, format: float }
+        bidRestriction: { type: string }
+        saleType: { type: string }
+        startDate: { type: string, format: date-time }
+        endDate: { type: string, format: date-time }
+    Offering:
+      allOf:
+        - $ref: "#/components/schemas/OfferingInput"
+        - type: object
+          properties:
+            href: { type: string, format: uri }
+            offeringApplication: { type: string }
+            offerMethod: { type: string }
+            registrationDate: { type: string, format: date-time }
+            offeringStatus: { type: string }
+            offeringStatusReason: { type: string }
+            asIs: { type: boolean }
+            salvage: { type: boolean }
+            disclosures:
+              type: array
+              items: { type: string }
+            operatingLocation: { $ref: "#/components/schemas/Href" }
+            saleKey:
+              type: object
+              properties:
+                saleYear: { type: integer }
+                saleNumber: { type: integer }
+                laneNumber: { type: integer }
+                runNumber: { type: integer }
+    OfferingCollection:
+      allOf:
+        - $ref: "#/components/schemas/PagedCollection"
+        - type: object
+          properties:
+            items:
+              type: array
+              items: { $ref: "#/components/schemas/Offering" }
+
+    Purchase:
+      type: object
+      properties:
+        href: { type: string, format: uri }
+        purchaseDate: { type: string, format: date-time }
+        purchasePrice: { type: number, format: float }
+        currency: { type: string }
+        vehicleStatus:
+          type: string
+          enum:
+            - "Available - Ready for Pickup"
+            - "Available - Arrange gate release"
+            - "Left lot"
+            - "Not Ready for Pickup"
+        vehicleStatusTs: { type: string, format: date-time }
+        checkOutDate: { type: string, format: date-time }
+        purchaseApplication: { type: string }
+        purchaseMethod: { type: string }
+        purchaseOfferExists: { type: boolean }
+        blockTimestamp: { type: string, format: date-time }
+        consignment:
+          type: object
+          properties:
+            unit:
+              allOf:
+                - $ref: "#/components/schemas/UnitDescription"
+                - type: object
+                  properties:
+                    vin: { type: string }
+                    odometerReading: { type: integer }
+                    odometerUnits: { type: string }
+                    vehicleType: { type: string }
+                    drivable: { type: boolean }
+                    keyAvailable: { type: boolean }
+                    grade: { type: string }
+                    workOrderNumber: { type: string }
+                    seller:
+                      type: object
+                      properties:
+                        dealerName: { type: string }
+                    physicalLocation:
+                      type: object
+                      properties:
+                        href: { type: string, format: uri }
+                        offsite: { type: boolean }
+                        locationName: { type: string }
+                        locationCode: { type: string }
+                        address: { $ref: "#/components/schemas/Address" }
+                        contact:
+                          type: object
+                          properties:
+                            phone: { type: string }
+                    lotLocation:
+                      type: object
+                      properties:
+                        lotLocationCode: { type: string }
+                        lotLocationDescription: { type: string }
+        offering: { $ref: "#/components/schemas/Offering" }
+        buyer:
+          type: object
+          properties:
+            dealerNumber: { type: string }
+            dealerName: { type: string }
+            bidderBadge: { type: string }
+            rep:
+              type: object
+              properties:
+                repNumber: { type: string }
+                repName: { type: string }
+        invoice: { $ref: "#/components/schemas/Href" }
+    PurchaseCollection:
+      allOf:
+        - $ref: "#/components/schemas/PagedCollection"
+        - type: object
+          properties:
+            items:
+              type: array
+              items: { $ref: "#/components/schemas/Purchase" }
+
+    SearchRequest:
+      type: object
+      description: >-
+        Search request body. Accepts 100+ optional filter fields; the most common
+        are listed explicitly and the rest are accepted via additionalProperties.
+      properties:
+        keyword: { type: string }
+        executeNow: { type: boolean }
+        limit: { type: integer, minimum: 1, maximum: 500 }
+        start: { type: integer }
+        radius: { type: number, format: float }
+        radiusUnits: { type: string, enum: [mi, km] }
+        sortOptions:
+          type: array
+          items: { type: string }
+        auctionIds:
+          type: array
+          items: { type: string }
+        biddable: { type: boolean }
+        buyable: { type: boolean }
+        canTakeOffers: { type: boolean }
+        closedSale: { type: boolean }
+        conditionTypeIds:
+          type: array
+          items: { type: string }
+        driveTrainIds:
+          type: array
+          items: { type: string }
+        engineFuelTypeIds:
+          type: array
+          items: { type: string }
+        engineTypeIds:
+          type: array
+          items: { type: string }
+        exteriorColorIds:
+          type: array
+          items: { type: string }
+        interiorColorIds:
+          type: array
+          items: { type: string }
+        floorPriceMessage:
+          type: string
+          enum: [no_floor_price, floor_price_met, floor_price_not_met]
+        fromYearId: { type: string }
+        hasConditionGradeNumeric: { type: boolean }
+        hasFrameDamage: { type: boolean }
+        hasImages: { type: boolean }
+        hasSellerDisclosure: { type: boolean }
+        isCertified: { type: boolean }
+        listedOnOrAfter: { type: string, format: date-time }
+        locationStates:
+          type: array
+          items: { type: string }
+        locationFullZipcodes:
+          type: array
+          items: { type: string }
+        makeModelTrimIds:
+          type: array
+          items:
+            type: object
+            properties:
+              makeId: { type: string }
+              modelId: { type: string }
+              trimId: { type: string }
+        pickupRegionIds:
+          type: array
+          items: { type: string }
+        previouslyCanadianListing: { type: boolean }
+        salvageVehicle: { type: boolean }
+        sellerNames:
+          type: array
+          items: { type: string }
+        sellerTypes:
+          type: array
+          items: { type: string }
+        sources:
+          type: array
+          items: { type: string, enum: [ODS, OVE] }
+        lattLong:
+          type: array
+          minItems: 4
+          maxItems: 4
+          items: { type: number, format: float }
+      additionalProperties: true
+    SearchResultSet:
+      type: object
+      properties:
+        href: { type: string, format: uri }
+        count: { type: integer }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Offering" }
+        facets:
+          type: object
+          additionalProperties: { type: object }
+        sortOptions:
+          type: array
+          items: { type: string }
+
+    TitleDetail:
+      type: object
+      properties:
+        href: { type: string, format: uri }
+        vin: { type: string }
+        status:
+          type: string
+          enum:
+            - PENDING_VALIDATION
+            - PROBLEM_WITH_TITLE
+            - READY_FOR_PICKUP_BY_OWNER
+            - READY_FOR_PICKUP_BY_SELLER
+            - SHIPPING_TO_OWNER
+            - SHIPPING_TO_SELLER
+            - SHIPPING_TO_STATE
+            - RELEASED_TO_OWNER
+            - RELEASED_TO_SELLER
+            - SHIPPED_TO_OWNER
+            - SHIPPED_TO_SELLER
+            - SHIPPED_TO_STATE
+            - TRANSFERRABLE
+        statusDate: { type: string, format: date-time }
+        location: { type: string }
+        state: { type: string }
+        expectedBack: { type: string, format: date }
+        notRequiredReason: { type: string }
+        brandings:
+          type: object
+          properties:
+            items: { type: array, items: { type: string } }
+        exceptions:
+          type: object
+          properties:
+            items: { type: array, items: { type: string } }
+        shippingDetails:
+          type: object
+          properties:
+            items:
+              type: array
+              items:
+                type: object
+                properties:
+                  type: { type: string, enum: [INBOUND, OUTBOUND] }
+                  trackingNumber: { type: string }
+                  deliveryMethod: { type: string }
+                  expectedDeliveryDate: { type: string, format: date }
+                  address: { $ref: "#/components/schemas/Address" }
+
+    Image:
+      type: object
+      properties:
+        type: { type: string }
+        href: { type: string, format: uri }
+        sequence: { type: integer }
+    VehicleReference:
+      type: object
+      properties:
+        href: { type: string, format: uri }
+        vin: { type: string }
+        description: { $ref: "#/components/schemas/UnitDescription" }
+
+    EventInput:
+      type: object
+      required: [eventType, resource]
+      properties:
+        eventType: { type: string, example: "UNITS.CREATED" }
+        resource: { type: string, format: uri }
+        body: { type: object }
+        relatedResources:
+          type: array
+          items: { type: string, format: uri }
+    Event:
+      allOf:
+        - $ref: "#/components/schemas/EventInput"
+        - type: object
+          properties:
+            href: { type: string, format: uri }
+            createdOn: { type: string, format: date-time }
+            updatedOn: { type: string, format: date-time }
+    EventCollection:
+      allOf:
+        - $ref: "#/components/schemas/PagedCollection"
+        - type: object
+          properties:
+            items:
+              type: array
+              items: { $ref: "#/components/schemas/Event" }
+    SubscriberInput:
+      type: object
+      required: [callback, emails]
+      properties:
+        callback: { type: string, format: uri, description: "HTTPS callback URL." }
+        emails:
+          type: array
+          minItems: 1
+          items: { type: string, format: email }
+        headers:
+          type: object
+          additionalProperties: { type: string }
+        inactive: { type: boolean, default: false }
+    Subscriber:
+      allOf:
+        - $ref: "#/components/schemas/SubscriberInput"
+        - type: object
+          properties:
+            href: { type: string, format: uri }
+            errorEmailLastSent: { type: string, format: date-time }
+            errorEmailFrequency: { type: string }
+            createdOn: { type: string, format: date-time }
+            updatedOn: { type: string, format: date-time }
+    SubscriberCollection:
+      type: object
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Subscriber" }
+    SubscriptionInput:
+      type: object
+      properties:
+        subscriber: { $ref: "#/components/schemas/Href" }
+        eventType: { type: string }
+        eventTypes:
+          type: array
+          items: { type: string }
+        filter: { type: object }
+        richFilter: { type: object }
+    Subscription:
+      allOf:
+        - $ref: "#/components/schemas/SubscriptionInput"
+        - type: object
+          properties:
+            href: { type: string, format: uri }
+            createdOn: { type: string, format: date-time }
+            updatedOn: { type: string, format: date-time }
+    SubscriptionCollection:
+      type: object
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Subscription" }
+
+    # ----------- Cox Bridge (placeholder) -----------
+    InventoryVehicle:
+      type: object
+      properties:
+        id: { type: string }
+        dealerId: { type: string }
+        vin: { type: string }
+        stockNumber: { type: string }
+        condition: { type: string, enum: [NEW, USED, CPO] }
+        status: { type: string, enum: [IN_STOCK, IN_TRANSIT, SOLD] }
+        listPrice: { type: number, format: float }
+        internetPrice: { type: number, format: float }
+        odometer: { type: integer }
+        description: { $ref: "#/components/schemas/UnitDescription" }
+        images:
+          type: array
+          items: { type: string, format: uri }
+        listedAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    Deal:
+      type: object
+      properties:
+        id: { type: string }
+        dealerId: { type: string }
+        status:
+          type: string
+          enum: [DRAFT, PENDING, APPROVED, FUNDED, CANCELLED]
+        vehicle: { $ref: "#/components/schemas/InventoryVehicle" }
+        buyer: { $ref: "#/components/schemas/Customer" }
+        coBuyer: { $ref: "#/components/schemas/Customer" }
+        tradeIn:
+          type: object
+          properties:
+            vin: { type: string }
+            year: { type: integer }
+            make: { type: string }
+            model: { type: string }
+            payoff: { type: number, format: float }
+            allowance: { type: number, format: float }
+        pricing:
+          type: object
+          properties:
+            sellingPrice: { type: number, format: float }
+            taxes: { type: number, format: float }
+            fees: { type: number, format: float }
+            rebates: { type: number, format: float }
+            cashDown: { type: number, format: float }
+            amountFinanced: { type: number, format: float }
+            apr: { type: number, format: float }
+            termMonths: { type: integer }
+            monthlyPayment: { type: number, format: float }
+        financing:
+          type: object
+          properties:
+            lenderId: { type: string }
+            programId: { type: string }
+            decision: { type: string, enum: [PENDING, APPROVED, CONDITIONAL, DECLINED] }
+        protectionProducts:
+          type: array
+          items:
+            type: object
+            properties:
+              productId: { type: string }
+              productName: { type: string }
+              price: { type: number, format: float }
+              term: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    Lead:
+      type: object
+      required: [dealerId, customer]
+      properties:
+        leadId: { type: string }
+        dealerId: { type: string }
+        source: { type: string }
+        leadType: { type: string, enum: [INTERNET, PHONE, WALK_IN, SERVICE] }
+        customer: { $ref: "#/components/schemas/Customer" }
+        vehicle: { $ref: "#/components/schemas/InventoryVehicle" }
+        comments: { type: string }
+        receivedAt: { type: string, format: date-time }
+    TransportQuoteRequest:
+      type: object
+      required: [origin, destination]
+      properties:
+        origin:
+          type: object
+          properties:
+            zip: { type: string }
+            locationCode: { type: string }
+        destination:
+          type: object
+          properties:
+            zip: { type: string }
+            locationCode: { type: string }
+        vehicles:
+          type: array
+          items:
+            type: object
+            properties:
+              vin: { type: string }
+              drivable: { type: boolean }
+        requestedPickupDate: { type: string, format: date }
+    TransportQuote:
+      type: object
+      properties:
+        quoteId: { type: string }
+        totalPrice: { type: number, format: float }
+        currency: { type: string, default: USD }
+        carrier: { type: string }
+        estimatedTransitDays: { type: integer }
+        expiresAt: { type: string, format: date-time }
+    TransportOrderInput:
+      allOf:
+        - $ref: "#/components/schemas/TransportQuoteRequest"
+        - type: object
+          properties:
+            quoteId: { type: string }
+            customerReference: { type: string }
+    TransportOrder:
+      allOf:
+        - $ref: "#/components/schemas/TransportOrderInput"
+        - type: object
+          properties:
+            orderId: { type: string }
+            status: { type: string, enum: [PLACED, DISPATCHED, IN_TRANSIT, DELIVERED, CANCELLED] }
+            createdAt: { type: string, format: date-time }
+
+    Appraisal:
+      type: object
+      properties:
+        appraisalId: { type: string }
+        dealerId: { type: string }
+        appraiser: { type: string }
+        vin: { type: string }
+        odometer: { type: integer }
+        condition: { type: string }
+        wholesale: { type: number, format: float }
+        retail: { type: number, format: float }
+        notes: { type: string }
+        createdAt: { type: string, format: date-time }
+    CreditApplication:
+      type: object
+      required: [dealerId, applicant]
+      properties:
+        applicationId: { type: string }
+        dealerId: { type: string }
+        applicant: { $ref: "#/components/schemas/Customer" }
+        coApplicant: { $ref: "#/components/schemas/Customer" }
+        residence:
+          type: object
+          properties:
+            type: { type: string, enum: [OWN, RENT, LIVE_WITH_RELATIVE, OTHER] }
+            monthsAtAddress: { type: integer }
+            monthlyPayment: { type: number, format: float }
+        employment:
+          type: object
+          properties:
+            employer: { type: string }
+            occupation: { type: string }
+            monthsEmployed: { type: integer }
+            grossMonthlyIncome: { type: number, format: float }
+        vehicle: { $ref: "#/components/schemas/InventoryVehicle" }
+        financingRequest:
+          type: object
+          properties:
+            amountRequested: { type: number, format: float }
+            cashDown: { type: number, format: float }
+            termMonths: { type: integer }
+        consent:
+          type: object
+          properties:
+            ecoaConsent: { type: boolean }
+            creditPullAuthorized: { type: boolean }
+            authorizedAt: { type: string, format: date-time }
+    TitleTransaction:
+      type: object
+      properties:
+        transactionId: { type: string }
+        dealerId: { type: string }
+        state: { type: string }
+        vin: { type: string }
+        owner: { $ref: "#/components/schemas/Customer" }
+        coOwner: { $ref: "#/components/schemas/Customer" }
+        lienHolder:
+          type: object
+          properties:
+            name: { type: string }
+            address: { $ref: "#/components/schemas/Address" }
+        status: { type: string, enum: [SUBMITTED, IN_REVIEW, APPROVED, REJECTED, COMPLETED] }
+        feesCollected: { type: number, format: float }
+        submittedAt: { type: string, format: date-time }
+    ServiceAppointment:
+      type: object
+      properties:
+        appointmentId: { type: string }
+        dealerId: { type: string }
+        customer: { $ref: "#/components/schemas/Customer" }
+        vehicle:
+          type: object
+          properties:
+            vin: { type: string }
+            year: { type: integer }
+            make: { type: string }
+            model: { type: string }
+            odometer: { type: integer }
+        scheduledFor: { type: string, format: date-time }
+        operations:
+          type: array
+          items:
+            type: object
+            properties:
+              operationCode: { type: string }
+              description: { type: string }
+        advisor: { type: string }
+        status: { type: string, enum: [SCHEDULED, CHECKED_IN, IN_PROGRESS, COMPLETED, NO_SHOW, CANCELLED] }
+
+    # ----------- KBB (inferred) -----------
+    KbbVehicle:
+      type: object
+      properties:
+        vehicleId: { type: integer }
+        vin: { type: string }
+        year: { type: integer }
+        makeName: { type: string }
+        modelName: { type: string }
+        trimName: { type: string }
+        bodyStyle: { type: string }
+        engine: { type: string }
+        transmission: { type: string }
+        drivetrain: { type: string }
+        fuelType: { type: string }
+        msrp: { type: number, format: float }
+        invoice: { type: number, format: float }
+    KbbMakeModel:
+      type: object
+      properties:
+        makeId: { type: integer }
+        makeName: { type: string }
+        models:
+          type: array
+          items:
+            type: object
+            properties:
+              modelId: { type: integer }
+              modelName: { type: string }
+              vehicleIds:
+                type: array
+                items: { type: integer }
+    KbbPrice:
+      type: object
+      properties:
+        vehicleId: { type: integer }
+        priceTypeId: { type: integer }
+        priceType: { type: string, enum: [FairPurchasePrice, TradeIn, PrivateParty, SuggestedRetail] }
+        condition: { type: string, enum: [Excellent, VeryGood, Good, Fair] }
+        amount: { type: number, format: float }
+        zipcode: { type: string }
+        lastUpdated: { type: string, format: date }
+    KbbCostToOwn:
+      type: object
+      properties:
+        vehicleId: { type: integer }
+        zipcode: { type: string }
+        fiveYearTotal: { type: number, format: float }
+        depreciation: { type: number, format: float }
+        fuel: { type: number, format: float }
+        insurance: { type: number, format: float }
+        financing: { type: number, format: float }
+        maintenance: { type: number, format: float }
+        repairs: { type: number, format: float }
+        feesAndTaxes: { type: number, format: float }
+        byYear:
+          type: array
+          items:
+            type: object
+            properties:
+              year: { type: integer }
+              total: { type: number, format: float }
+
+    # ----------- VinSolutions Connect CRM (placeholder) -----------
+    VsOrganization:
+      type: object
+      properties:
+        id: { type: string }
+        parentId: { type: string, description: "Parent dealer-group org, if any." }
+        name: { type: string }
+        externalDealerId: { type: string, description: "DMS / external dealer code." }
+        status: { type: string, enum: [ACTIVE, INACTIVE] }
+        address: { $ref: "#/components/schemas/Address" }
+        phone: { type: string }
+        timeZone: { type: string }
+        brands:
+          type: array
+          items: { type: string, description: "OEM brand carried at the rooftop, e.g. Toyota, Ford." }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    VsUser:
+      type: object
+      required: [firstName, lastName, email]
+      properties:
+        id: { type: string }
+        organizationId: { type: string }
+        firstName: { type: string }
+        lastName: { type: string }
+        email: { type: string, format: email }
+        phone: { type: string }
+        role: { type: string, enum: [SALES, BDC, MANAGER, FNI, ADMIN, SERVICE_ADVISOR] }
+        status: { type: string, enum: [ACTIVE, INACTIVE] }
+        ilm:
+          type: object
+          description: Internet Lead Manager settings for this user.
+          properties:
+            availableForRoundRobin: { type: boolean }
+            dailyLeadCap: { type: integer }
+            specialties:
+              type: array
+              items: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    VsContact:
+      type: object
+      required: [organizationId, firstName, lastName]
+      properties:
+        id: { type: string }
+        organizationId: { type: string }
+        ownerUserId: { type: string }
+        firstName: { type: string }
+        middleName: { type: string }
+        lastName: { type: string }
+        suffix: { type: string }
+        email: { type: string, format: email }
+        secondaryEmail: { type: string, format: email }
+        mobilePhone: { type: string }
+        homePhone: { type: string }
+        workPhone: { type: string }
+        preferredContactMethod: { type: string, enum: [EMAIL, SMS, CALL, MAIL] }
+        address: { $ref: "#/components/schemas/Address" }
+        dateOfBirth: { type: string, format: date }
+        status: { type: string, enum: [ACTIVE, INACTIVE, DUPLICATE, MERGED] }
+        doNotEmail: { type: boolean }
+        doNotCall: { type: boolean }
+        doNotText: { type: boolean }
+        doNotMail: { type: boolean }
+        tags:
+          type: array
+          items: { type: string }
+        source: { type: string, description: "Originating lead source name." }
+        customerNumber: { type: string, description: "DMS customer ID." }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    VsContactConsent:
+      type: object
+      required: [channel, status]
+      properties:
+        channel: { type: string, enum: [EMAIL, SMS, CALL, MAIL] }
+        status: { type: string, enum: [GRANTED, REVOKED, UNKNOWN] }
+        purpose: { type: string, enum: [MARKETING, TRANSACTIONAL, SERVICE_REMINDERS] }
+        capturedAt: { type: string, format: date-time }
+        capturedBy: { type: string, description: "User or system identifier." }
+        expiresAt: { type: string, format: date-time }
+        proofUrl: { type: string, format: uri }
+    VsLead:
+      type: object
+      required: [organizationId]
+      properties:
+        id: { type: string }
+        organizationId: { type: string }
+        contact: { $ref: "#/components/schemas/VsContact" }
+        contactId: { type: string }
+        ownerUserId: { type: string }
+        status:
+          type: string
+          enum: [NEW, WORKING, CONTACTED, APPT_SET, SOLD, LOST, INACTIVE]
+        subStatus: { type: string }
+        source: { type: string, description: "e.g. AutoTrader, Cars.com, OEM site, Walk-in." }
+        sourceCategory:
+          type: string
+          enum: [THIRD_PARTY, OEM, DEALER_WEBSITE, CHAT, PHONE, WALK_IN, REFERRAL]
+        leadType: { type: string, enum: [SALES, SERVICE, FINANCE, INTERNET, PHONE] }
+        vehicleOfInterest: { $ref: "#/components/schemas/VsVehicleOfInterest" }
+        tradeIn:
+          type: object
+          properties:
+            vin: { type: string }
+            year: { type: integer }
+            make: { type: string }
+            model: { type: string }
+            mileage: { type: integer }
+            payoff: { type: number, format: float }
+        comments: { type: string }
+        receivedAt: { type: string, format: date-time }
+        firstResponseAt: { type: string, format: date-time }
+        closedAt: { type: string, format: date-time }
+        lostReason: { type: string }
+        adfXml: { type: string, description: "Raw ADF XML, if the lead originated as ADF." }
+    VsVehicleOfInterest:
+      type: object
+      properties:
+        id: { type: string }
+        vin: { type: string }
+        stockNumber: { type: string }
+        condition: { type: string, enum: [NEW, USED, CPO] }
+        year: { type: integer }
+        make: { type: string }
+        model: { type: string }
+        trim: { type: string }
+        bodyStyle: { type: string }
+        exteriorColor: { type: string }
+        interiorColor: { type: string }
+        mileage: { type: integer }
+        listPrice: { type: number, format: float }
+        msrp: { type: number, format: float }
+        inventoryVehicleId: { type: string, description: "FK to dealer inventory record." }
+        interestLevel: { type: string, enum: [LOW, MEDIUM, HIGH] }
+        addedAt: { type: string, format: date-time }
+    VsAppointment:
+      type: object
+      required: [organizationId, contactId, scheduledFor]
+      properties:
+        id: { type: string }
+        organizationId: { type: string }
+        contactId: { type: string }
+        leadId: { type: string }
+        ownerUserId: { type: string }
+        scheduledFor: { type: string, format: date-time }
+        durationMinutes: { type: integer }
+        type: { type: string, enum: [SALES, SERVICE, DELIVERY, TEST_DRIVE] }
+        status:
+          type: string
+          enum: [SCHEDULED, CONFIRMED, ARRIVED, NO_SHOW, COMPLETED, CANCELLED]
+        location: { type: string }
+        vehicleOfInterestId: { type: string }
+        notes: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    VsTask:
+      type: object
+      required: [organizationId, subject]
+      properties:
+        id: { type: string }
+        organizationId: { type: string }
+        contactId: { type: string }
+        leadId: { type: string }
+        assignedUserId: { type: string }
+        subject: { type: string }
+        description: { type: string }
+        dueAt: { type: string, format: date-time }
+        completedAt: { type: string, format: date-time }
+        status: { type: string, enum: [OPEN, COMPLETED, CANCELLED] }
+        priority: { type: string, enum: [LOW, NORMAL, HIGH, URGENT] }
+        category: { type: string, enum: [CALL, EMAIL, TEXT, FOLLOW_UP, DELIVERY, OTHER] }
+        createdAt: { type: string, format: date-time }
+    VsEmail:
+      type: object
+      required: [contactId, subject, body]
+      properties:
+        id: { type: string }
+        contactId: { type: string }
+        leadId: { type: string }
+        fromUserId: { type: string }
+        fromEmail: { type: string, format: email }
+        toEmail: { type: string, format: email }
+        subject: { type: string }
+        body: { type: string, description: "HTML body." }
+        templateId: { type: string }
+        direction: { type: string, enum: [OUTBOUND, INBOUND] }
+        status:
+          type: string
+          enum: [QUEUED, SENT, DELIVERED, OPENED, CLICKED, REPLIED, BOUNCED, FAILED]
+        sentAt: { type: string, format: date-time }
+        openedAt: { type: string, format: date-time }
+        attachments:
+          type: array
+          items:
+            type: object
+            properties:
+              filename: { type: string }
+              contentType: { type: string }
+              url: { type: string, format: uri }
+    VsSms:
+      type: object
+      required: [contactId, body]
+      properties:
+        id: { type: string }
+        contactId: { type: string }
+        leadId: { type: string }
+        fromUserId: { type: string }
+        fromNumber: { type: string }
+        toNumber: { type: string }
+        body: { type: string }
+        direction: { type: string, enum: [OUTBOUND, INBOUND] }
+        status: { type: string, enum: [QUEUED, SENT, DELIVERED, FAILED, READ] }
+        sentAt: { type: string, format: date-time }
+        deliveredAt: { type: string, format: date-time }
+        mediaUrls:
+          type: array
+          items: { type: string, format: uri }
+    VsCallDetail:
+      type: object
+      properties:
+        callId: { type: string }
+        dealerId: { type: string }
+        organizationId: { type: string }
+        contactId: { type: string }
+        leadId: { type: string }
+        userId: { type: string }
+        startedAt: { type: string, format: date-time }
+        endedAt: { type: string, format: date-time }
+        durationSeconds: { type: integer }
+        direction: { type: string, enum: [INBOUND, OUTBOUND] }
+        callerNumber: { type: string }
+        receiverNumber: { type: string }
+        trackingNumber: { type: string, description: "Cox call-tracking DID, if applicable." }
+        campaign: { type: string }
+        outcome:
+          type: string
+          enum: [ANSWERED, VOICEMAIL, MISSED, BUSY, NO_ANSWER, FAILED]
+        recordingUrl: { type: string, format: uri }
+        transcript: { type: string }
+        contact: { $ref: "#/components/schemas/VsContact" }
+    VsActivity:
+      type: object
+      properties:
+        id: { type: string }
+        contactId: { type: string }
+        type:
+          type: string
+          enum: [WEB_VISIT, EMAIL_OPEN, EMAIL_CLICK, EMAIL_REPLY, FORM_SUBMIT, CALL, SMS, APPOINTMENT, TASK, NOTE]
+        summary: { type: string }
+        url: { type: string, format: uri, description: "For web visits / email clicks." }
+        occurredAt: { type: string, format: date-time }
+        userId: { type: string }
+        metadata:
+          type: object
+          additionalProperties: true
+    VsWebhook:
+      type: object
+      required: [callbackUrl, events]
+      properties:
+        id: { type: string }
+        callbackUrl: { type: string, format: uri }
+        events:
+          type: array
+          items:
+            type: string
+            enum:
+              - lead.created
+              - lead.updated
+              - lead.assigned
+              - contact.created
+              - contact.updated
+              - appointment.created
+              - appointment.updated
+              - appointment.cancelled
+              - call.completed
+              - email.delivered
+              - email.opened
+              - email.replied
+              - sms.delivered
+              - sms.received
+        secret: { type: string, description: "Signing secret used in the X-Signature header on callbacks." }
+        active: { type: boolean }
+        createdAt: { type: string, format: date-time }

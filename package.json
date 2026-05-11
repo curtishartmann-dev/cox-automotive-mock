@@ -2,6 +2,7 @@
   "name": "cox-automotive-mock",
   "version": "1.0.0",
   "description": "Mock backend simulating the consolidated Cox Automotive OpenAPI surface (Manheim, Cox Bridge / Deal API, KBB, vAuto, Dealer.com, Dealertrack, VinSolutions, Xtime) for demo use.",
+  "license": "MIT",
   "main": "server.js",
   "type": "commonjs",
   "engines": {
